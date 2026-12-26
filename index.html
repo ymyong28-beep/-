@@ -161,6 +161,15 @@
     .rule-banner { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--text-secondary); background:var(--indigo-50); border:1px solid var(--indigo-100); border-radius:var(--radius-sm); padding:8px 12px; margin-bottom:12px; }
     .rule-banner strong { color:var(--indigo-700); }
     .hw-stack { display:flex; flex-direction:column; gap:5px; flex:1; min-width:0; }
+    .prev-hw-bar { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:var(--surface-subtle); border:1px solid var(--border); border-radius:var(--radius-sm); padding:7px 11px; margin-bottom:-4px; }
+    .prev-hw-bar.done { background:var(--emerald-50); border-color:var(--emerald-200); }
+    .prev-hw-left { display:flex; align-items:center; gap:8px; min-width:0; flex:1 1 240px; }
+    .prev-hw-badge { font-size:11px; font-weight:700; color:var(--indigo-700); background:#fff; border:1px solid var(--indigo-200); padding:2px 8px; border-radius:999px; white-space:nowrap; }
+    .prev-hw-bar.done .prev-hw-badge { color:var(--emerald-700); border-color:var(--emerald-200); }
+    .prev-hw-from { font-size:12px; font-weight:700; color:var(--text-secondary); white-space:nowrap; }
+    .prev-hw-text { font-size:12.5px; color:var(--text-primary); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; flex:1; }
+    .prev-hw-text.done { text-decoration:line-through; color:var(--text-faint); }
+    .prev-hw-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex-shrink:0; }
 
     .card-top-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
     .complete-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:var(--radius-sm); font-size:13px; font-weight:600; border:1px solid var(--border-strong); background:var(--surface); color:var(--text-secondary); white-space:nowrap; transition:all .15s; }
@@ -978,7 +987,12 @@
 
       function renderScheduleList(scheduled) {
         const container = document.getElementById("scheduleList");
-        const nextUp = scheduled.find((x) => x.type === "session" && !x.completed);
+        const allSessions = scheduled.filter((x) => x.type === "session");
+        const prevSessionById = new Map();
+        for (let i = 1; i < allSessions.length; i++) {
+          prevSessionById.set(allSessions[i].id, allSessions[i - 1]);
+        }
+        const nextUp = allSessions.find((x) => !x.completed);
         const nextId = nextUp ? nextUp.id : null;
         const todayIso = formatDateISO(new Date());
 
@@ -1013,12 +1027,27 @@
               </article>`;
           }
           const isNext = item.id === nextId, ev = item.evalResult;
+          const prevSess = prevSessionById.get(item.id) || null;
+          const prevHwW = prevSess && hasNumValue(prevSess.wrongCount) ? prevSess.wrongCount : "";
+          const prevHwBarHtml = prevSess ? `
+              <div class="prev-hw-bar ${prevSess.homeworkDone ? "done" : ""}" data-slot="prev-hw-bar" data-prev-id="${prevSess.id}">
+                <div class="prev-hw-left">
+                  <span class="prev-hw-badge">지난 숙제 검사</span>
+                  <span class="prev-hw-from">${escapeHtml(prevSess.sessionLabel)}</span>
+                  <span class="prev-hw-text ${prevSess.homeworkDone ? "done" : ""}" data-slot="prev-hw-text" data-id="${prevSess.id}" title="${escapeHtml(prevSess.homework)}">${escapeHtml(prevSess.homework || "(숙제 미입력)")}</span>
+                </div>
+                <div class="prev-hw-right">
+                  <button type="button" class="mini-hw-btn ${prevSess.homeworkDone ? "done" : ""}" data-action="toggle-hw" data-id="${prevSess.id}">${prevSess.homeworkDone ? "숙제 완료" : "숙제 미완료"}</button>
+                  <label class="mini-num-field">틀린 개수<input type="number" min="0" max="999" inputmode="numeric" placeholder="-" value="${escapeHtml(prevHwW)}" data-action="input-prev-wrong" data-id="${prevSess.id}" /></label>
+                </div>
+              </div>` : "";
           const hwW = hasNumValue(item.wrongCount) ? item.wrongCount : "";
           const tW = hasNumValue(item.testWrong) ? item.testWrong : "";
           const rW = hasNumValue(item.retestWrong) ? item.retestWrong : "";
           const numCls = item.isRetest ? "retest" : (item.isExtra ? "extra" : "");
           return `
             <article class="session-card ${item.completed?"is-completed":""} ${item.isRetest?"is-retest-card":(item.isExtra?"is-extra":"")} ${isNext?"is-next":""}" data-id="${item.id}">
+              ${prevHwBarHtml}
               <div class="date-col">
                 <div class="date-main">${d.short}</div>
                 <span class="date-day-badge ${d.isToday?"is-today":""}">${d.dow}요일${d.isToday?" · 오늘":""}</span>
@@ -1136,7 +1165,7 @@
         const cleaned = rawValue === "" ? "" : Math.max(0, Math.min(999, parseInt(rawValue, 10) || 0));
         state.items[idx].wrongCount = cleaned; saveState();
         if (rerender) renderAll();
-        else document.querySelectorAll(`input[data-id="${id}"][data-action="input-wrong"],input[data-id="${id}"][data-action="input-today-wrong"]`).forEach((el) => { if (document.activeElement !== el) el.value = cleaned; });
+        else document.querySelectorAll(`input[data-id="${id}"][data-action="input-wrong"],input[data-id="${id}"][data-action="input-today-wrong"],input[data-id="${id}"][data-action="input-prev-wrong"]`).forEach((el) => { if (document.activeElement !== el) el.value = cleaned; });
       }
       function updateTestField(id, field, rawValue) {
         const idx = findIndexById(id); if (idx === -1) return;
@@ -1209,6 +1238,7 @@
         const idx = findIndexById(id); if (idx === -1) return;
         state.items[idx].homework = v; saveState();
         document.querySelectorAll(`[data-id="${id}"][data-action="input-homework"],[data-id="${id}"][data-action="input-today-homework"]`).forEach((el) => { if (document.activeElement !== el) el.value = v; });
+        document.querySelectorAll(`[data-slot="prev-hw-text"][data-id="${id}"]`).forEach((el) => { el.textContent = v || "(숙제 미입력)"; el.title = v; });
         autoResizeTextareas();
       }
       function moveSession(id, delta) {
@@ -1372,7 +1402,7 @@
         const { action, id } = t.dataset;
         if (action === "input-title") updateTitleInline(id, t.value);
         else if (action === "input-homework") updateHomeworkInline(id, t.value);
-        else if (action === "input-wrong") updateHomeworkWrongCount(id, t.value, false);
+        else if (action === "input-wrong" || action === "input-prev-wrong") updateHomeworkWrongCount(id, t.value, false);
         else if (action === "input-test-total") updateTestField(id, "testTotal", t.value);
         else if (action === "input-test-wrong") updateTestField(id, "testWrong", t.value);
         else if (action === "input-retest-wrong") updateTestField(id, "retestWrong", t.value);
