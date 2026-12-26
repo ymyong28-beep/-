@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중1-1 수학 학습 플래너 | 화·목·토</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg:#f8fafc; --surface:#fff; --surface-subtle:#f1f5f9; --border:#e2e8f0; --border-strong:#cbd5e1;
+      --text-primary:#0f172a; --text-secondary:#475569; --text-muted:#64748b; --text-faint:#94a3b8;
+      --indigo-50:#eef2ff; --indigo-100:#e0e7ff; --indigo-200:#c7d2fe; --indigo-500:#6366f1; --indigo-600:#4f46e5; --indigo-700:#4338ca;
+      --emerald-50:#ecfdf5; --emerald-100:#d1fae5; --emerald-200:#a7f3d0; --emerald-600:#059669; --emerald-700:#047857;
+      --amber-50:#fffbeb; --amber-100:#fef3c7; --amber-200:#fde68a; --amber-700:#b45309;
+      --rose-50:#fff1f2; --rose-100:#ffe4e6; --rose-200:#fecdd3; --rose-600:#e11d48; --rose-700:#be123c;
+      --radius-sm:8px; --radius-md:12px; --radius-lg:16px;
+      --shadow-xs:0 1px 2px rgba(15,23,42,.04); --shadow-sm:0 2px 8px rgba(15,23,42,.05); --shadow-md:0 8px 24px rgba(15,23,42,.08);
+    }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { margin:0; padding:0; background:var(--bg); color:var(--text-primary); font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+    button,input,textarea,select { font-family:inherit; font-size:inherit; color:inherit; }
+    button { cursor:pointer; border:none; background:none; padding:0; }
+    input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+    input[type="number"] { -moz-appearance:textfield; }
+
+    .topbar { position:sticky; top:0; z-index:30; background:rgba(255,255,255,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); }
+    .topbar-inner { max-width:1140px; margin:0 auto; padding:13px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-mark { width:38px; height:38px; border-radius:10px; background:var(--indigo-600); color:#fff; display:grid; place-items:center; flex-shrink:0; box-shadow:0 2px 6px rgba(79,70,229,.28); }
+    .brand-title { margin:0; font-size:17px; font-weight:700; letter-spacing:-.02em; }
+    .brand-sub { margin:0; font-size:12.5px; color:var(--text-muted); }
+    .topbar-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .save-indicator { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-muted); padding:6px 10px; border-radius:999px; background:var(--surface-subtle); }
+    .save-dot { width:7px; height:7px; border-radius:50%; background:var(--emerald-600); }
+    .save-dot.syncing { background:var(--indigo-500); }
+    .save-dot.local { background:#94a3b8; }
+    .save-dot.offline { background:#f59e0b; }
+    .btn-ghost { display:inline-flex; align-items:center; gap:6px; padding:7px 11px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface); color:var(--text-secondary); font-size:13px; font-weight:600; transition:all .15s; }
+    .btn-ghost:hover { background:var(--surface-subtle); border-color:var(--border-strong); color:var(--text-primary); }
+
+    .container { max-width:1140px; margin:0 auto; padding:22px 20px 68px; display:flex; flex-direction:column; gap:22px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-xs); }
+
+    .kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+    .kpi-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:18px 18px 16px; box-shadow:var(--shadow-xs); display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+    .kpi-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .kpi-label { font-size:12.5px; font-weight:600; color:var(--text-muted); }
+    .kpi-icon { width:30px; height:30px; border-radius:8px; display:grid; place-items:center; background:var(--indigo-50); color:var(--indigo-600); flex-shrink:0; }
+    .kpi-icon.rose { background:var(--rose-50); color:var(--rose-600); }
+    .kpi-icon.emerald { background:var(--emerald-50); color:var(--emerald-600); }
+    .kpi-main { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+    .kpi-value { font-size:24px; font-weight:800; letter-spacing:-.025em; line-height:1.2; }
+    .kpi-value.indigo { color:var(--indigo-600); }
+    .kpi-sub { font-size:12.5px; color:var(--text-muted); font-weight:500; }
+    .kpi-sub strong { color:var(--text-primary); font-weight:700; }
+    .kpi-sub .alert-num { color:var(--rose-600); font-weight:700; }
+    .progress-track { width:100%; height:7px; background:var(--surface-subtle); border-radius:999px; overflow:hidden; }
+    .progress-fill { height:100%; background:var(--indigo-600); border-radius:999px; transition:width .25s ease; }
+
+    .dashboard-grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:16px; align-items:stretch; }
+    .today-card { padding:20px 22px; border-color:var(--indigo-200); background:linear-gradient(180deg,#fff 0%,#fafbff 100%); display:flex; flex-direction:column; justify-content:space-between; gap:16px; }
+    .today-header { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .today-eyebrow { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--indigo-700); background:var(--indigo-50); border:1px solid var(--indigo-100); padding:4px 10px; border-radius:999px; }
+    .today-switcher { display:inline-flex; background:var(--surface-subtle); padding:3px; border-radius:999px; gap:2px; }
+    .switch-pill { padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; color:var(--text-muted); transition:all .15s; }
+    .switch-pill.active { background:var(--surface); color:var(--indigo-700); box-shadow:var(--shadow-xs); }
+    .today-meta { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:8px; font-size:13px; color:var(--text-muted); }
+    .homework-box { background:var(--surface); border:1px solid var(--indigo-100); border-left:4px solid var(--indigo-600); border-radius:var(--radius-md); padding:13px 15px; }
+    .homework-label { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; font-weight:600; color:var(--indigo-600); margin-bottom:4px; }
+    .today-controls { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .hw-toggle-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 16px; border-radius:var(--radius-md); font-size:14px; font-weight:600; transition:all .15s; border:1px solid var(--border-strong); background:var(--surface); color:var(--text-primary); }
+    .hw-toggle-btn:hover { border-color:var(--indigo-500); color:var(--indigo-700); background:var(--indigo-50); }
+    .hw-toggle-btn.done { background:var(--emerald-600); border-color:var(--emerald-600); color:#fff; }
+    .hw-toggle-btn.done:hover { background:var(--emerald-700); border-color:var(--emerald-700); }
+    .wrong-count-wrap { display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:6px 10px 6px 13px; min-height:44px; }
+    .wrong-count-wrap label { font-size:13px; font-weight:600; color:var(--text-secondary); white-space:nowrap; }
+    .stepper { display:inline-flex; align-items:center; gap:4px; }
+    .stepper-btn { width:30px; height:30px; border-radius:7px; background:var(--surface-subtle); font-weight:700; font-size:16px; display:grid; place-items:center; }
+    .stepper-btn:hover { background:var(--border); }
+    .wrong-input { width:52px; height:32px; text-align:center; border:1px solid var(--border); border-radius:7px; font-size:15.5px; font-weight:700; background:#fff; outline:none; }
+    .wrong-input:focus { border-color:var(--indigo-500); box-shadow:0 0 0 3px rgba(99,102,241,.14); }
+
+    .settings-card { padding:20px 22px; display:flex; flex-direction:column; justify-content:space-between; gap:16px; }
+    .settings-title { margin:0; font-size:15.5px; font-weight:700; display:flex; align-items:center; gap:8px; }
+    .setting-block { display:flex; flex-direction:column; gap:8px; }
+    .setting-block + .setting-block { padding-top:14px; border-top:1px solid var(--border); }
+    .setting-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .setting-label { display:flex; flex-direction:column; }
+    .setting-label strong { font-size:13.5px; font-weight:700; }
+    .setting-label span { font-size:12px; color:var(--text-muted); }
+    .date-input,.select-input { border:1px solid var(--border-strong); border-radius:var(--radius-sm); padding:7px 10px; font-size:13.5px; font-weight:600; background:#fff; outline:none; }
+    .date-input:focus,.select-input:focus { border-color:var(--indigo-500); box-shadow:0 0 0 3px rgba(99,102,241,.14); }
+    .cutline-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .cutline-num-wrap { display:inline-flex; align-items:center; gap:6px; background:var(--bg); border:1px solid var(--border-strong); border-radius:var(--radius-sm); padding:4px 10px; font-size:13px; font-weight:600; color:var(--text-secondary); }
+    .cutline-num-wrap input { width:46px; border:none; background:transparent; text-align:center; font-size:14.5px; font-weight:800; color:var(--indigo-700); outline:none; }
+    .cutline-summary { font-size:12px; color:var(--text-muted); background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 10px; }
+    .cutline-summary strong { color:var(--rose-600); }
+
+    .section-header { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+    .section-title-group h2 { margin:0; font-size:17.5px; font-weight:700; letter-spacing:-.02em; }
+    .section-title-group p { margin:3px 0 0; font-size:13px; color:var(--text-muted); }
+    .section-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .btn-indigo-soft { display:inline-flex; align-items:center; gap:6px; padding:8px 13px; border-radius:var(--radius-sm); border:1px solid var(--indigo-200); background:var(--indigo-50); color:var(--indigo-700); font-size:13px; font-weight:700; transition:all .15s; }
+    .btn-indigo-soft:hover { background:var(--indigo-100); border-color:var(--indigo-500); }
+
+    .charts-grid { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,.9fr); gap:14px; }
+    .chart-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px 18px; box-shadow:var(--shadow-xs); display:flex; flex-direction:column; gap:10px; min-width:0; }
+    .chart-card-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+    .chart-card-head h3 { margin:0; font-size:14.5px; font-weight:700; }
+    .chart-card-head span { font-size:11.5px; color:var(--text-muted); }
+    .chart-canvas-wrap { position:relative; height:220px; width:100%; }
+    .chart-empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:16px; font-size:13px; color:var(--text-faint); background:rgba(248,250,252,.65); border-radius:var(--radius-sm); }
+
+    .filter-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+    .unit-tabs { display:flex; align-items:center; gap:6px; overflow-x:auto; padding-bottom:2px; max-width:100%; }
+    .unit-tab { white-space:nowrap; padding:7px 12px; border-radius:999px; font-size:13px; font-weight:600; color:var(--text-secondary); background:var(--surface); border:1px solid var(--border); transition:all .15s; }
+    .unit-tab:hover { border-color:var(--border-strong); color:var(--text-primary); }
+    .unit-tab.active { background:var(--indigo-600); border-color:var(--indigo-600); color:#fff; }
+    .filter-checks { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+    .filter-check-label { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--text-secondary); cursor:pointer; user-select:none; }
+    .filter-check-label input { width:16px; height:16px; accent-color:var(--indigo-600); cursor:pointer; }
+
+    .schedule-list { display:flex; flex-direction:column; gap:13px; }
+    .session-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:16px 18px; box-shadow:var(--shadow-xs); display:grid; grid-template-columns:124px minmax(0,1fr); gap:16px; transition:border-color .15s,box-shadow .15s; }
+    .session-card:hover { border-color:var(--border-strong); box-shadow:var(--shadow-sm); }
+    .session-card.is-completed { background:#fcfdfd; }
+    .session-card.is-extra { border-left:4px solid var(--indigo-500); }
+    .session-card.is-retest-card { border-left:4px solid var(--rose-600); background:#fffcfd; }
+    .session-card.is-next { border-color:var(--indigo-200); box-shadow:0 0 0 1px rgba(79,70,229,.08),var(--shadow-xs); }
+    .date-col { display:flex; flex-direction:column; gap:6px; border-right:1px solid var(--border); padding-right:14px; }
+    .date-main { font-size:14.5px; font-weight:700; letter-spacing:-.01em; }
+    .date-day-badge { display:inline-flex; align-items:center; width:fit-content; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:600; background:var(--surface-subtle); color:var(--text-secondary); }
+    .date-day-badge.is-today { background:var(--indigo-600); color:#fff; }
+    .session-num { font-size:12.5px; font-weight:700; color:var(--indigo-600); margin-top:2px; }
+    .session-num.extra { color:var(--indigo-700); background:var(--indigo-50); padding:2px 7px; border-radius:6px; width:fit-content; }
+    .session-num.retest { color:var(--rose-700); background:var(--rose-50); border:1px solid var(--rose-200); padding:2px 7px; border-radius:6px; width:fit-content; }
+    .content-col { display:flex; flex-direction:column; gap:10px; min-width:0; }
+    .card-top-row { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .card-titles { min-width:0; flex:1; }
+    .unit-tag-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px; }
+    .unit-chip { font-size:11.5px; font-weight:600; color:var(--text-secondary); background:var(--surface-subtle); padding:2px 8px; border-radius:6px; }
+    .duration-chip { font-size:11.5px; font-weight:600; color:var(--text-muted); display:inline-flex; align-items:center; gap:3px; }
+    .status-pill { font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; display:inline-flex; align-items:center; gap:4px; }
+    .status-pill.done { background:var(--emerald-50); color:var(--emerald-700); border:1px solid var(--emerald-100); }
+    .status-pill.upcoming { background:var(--indigo-50); color:var(--indigo-700); border:1px solid var(--indigo-100); }
+    .status-pill.test-pass { background:var(--emerald-50); color:var(--emerald-700); border:1px solid var(--emerald-200); }
+    .status-pill.test-fail { background:var(--rose-50); color:var(--rose-700); border:1px solid var(--rose-200); }
+
+    .inline-edit-input { width:100%; border:1px solid transparent; background:transparent; border-radius:7px; padding:4px 7px; margin-left:-7px; outline:none; transition:background .15s,border-color .15s,box-shadow .15s; }
+    .inline-edit-input:hover { background:var(--surface-subtle); border-color:var(--border); }
+    .inline-edit-input:focus { background:#fff; border-color:var(--indigo-500); box-shadow:0 0 0 3px rgba(99,102,241,.14); }
+    .inline-title-input { font-size:15.5px; font-weight:700; color:var(--text-primary); line-height:1.4; }
+    .session-card.is-completed .inline-title-input { color:var(--text-secondary); }
+    .today-title-input { margin-top:4px; font-size:18px; font-weight:700; letter-spacing:-.02em; }
+    .inline-hw-input { font-size:13.5px; font-weight:500; flex:1; min-width:140px; resize:none; overflow:hidden; line-height:1.45; min-height:30px; }
+    .inline-hw-input.done { text-decoration:line-through; color:var(--text-faint); }
+    .today-hw-input { font-size:15px; font-weight:600; padding:4px 6px; margin-left:-6px; resize:none; overflow:hidden; line-height:1.5; min-height:48px; }
+    .focus-chip { display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:700; color:var(--indigo-700); background:var(--indigo-50); border:1px solid var(--indigo-200); padding:2px 8px; border-radius:999px; width:fit-content; }
+    .rule-banner { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--text-secondary); background:var(--indigo-50); border:1px solid var(--indigo-100); border-radius:var(--radius-sm); padding:8px 12px; margin-bottom:12px; }
+    .rule-banner strong { color:var(--indigo-700); }
+    .hw-stack { display:flex; flex-direction:column; gap:5px; flex:1; min-width:0; }
+
+    .card-top-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    .complete-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:var(--radius-sm); font-size:13px; font-weight:600; border:1px solid var(--border-strong); background:var(--surface); color:var(--text-secondary); white-space:nowrap; transition:all .15s; }
+    .complete-btn:hover { border-color:var(--indigo-500); color:var(--indigo-700); background:var(--indigo-50); }
+    .complete-btn.done { background:var(--emerald-50); border-color:var(--emerald-600); color:var(--emerald-700); }
+    .btn-edit-pill { display:inline-flex; align-items:center; gap:5px; padding:7px 10px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface); color:var(--text-secondary); font-size:12.5px; font-weight:600; white-space:nowrap; transition:all .15s; }
+    .btn-edit-pill:hover { background:var(--surface-subtle); color:var(--text-primary); border-color:var(--border-strong); }
+    .icon-btn { width:34px; height:34px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface); color:var(--text-muted); display:grid; place-items:center; }
+    .icon-btn:hover { background:var(--surface-subtle); color:var(--text-primary); border-color:var(--border-strong); }
+
+    .hw-strip { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 12px; }
+    .hw-strip-left { display:flex; align-items:flex-start; gap:8px; min-width:0; flex:1 1 200px; }
+    .hw-day-tag { font-size:11px; font-weight:700; color:var(--indigo-700); background:var(--indigo-50); padding:3px 7px; border-radius:5px; white-space:nowrap; margin-top:3px; }
+    .hw-strip-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .mini-hw-btn { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:6px; font-size:12.5px; font-weight:600; border:1px solid var(--border-strong); background:#fff; color:var(--text-secondary); transition:all .15s; }
+    .mini-hw-btn:hover { border-color:var(--indigo-500); color:var(--indigo-700); }
+    .mini-hw-btn.done { background:var(--emerald-600); border-color:var(--emerald-600); color:#fff; }
+    .mini-num-field { display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:500; color:var(--text-secondary); }
+    .mini-num-field input { width:46px; height:28px; border:1px solid var(--border-strong); border-radius:6px; text-align:center; font-size:13.5px; font-weight:700; background:#fff; outline:none; }
+    .mini-num-field input:focus { border-color:var(--indigo-500); box-shadow:0 0 0 2px rgba(99,102,241,.14); }
+
+    .test-panel { background:#fafbff; border:1px solid var(--indigo-100); border-radius:var(--radius-sm); padding:10px 12px; display:flex; flex-direction:column; gap:9px; }
+    .test-panel.is-fail { background:#fffafb; border-color:var(--rose-200); }
+    .test-panel-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .test-panel-left { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .test-label-badge { font-size:11.5px; font-weight:700; color:var(--text-secondary); background:var(--surface); border:1px solid var(--border); padding:2px 8px; border-radius:5px; }
+    .diff-group { display:inline-flex; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:7px; padding:2px; gap:2px; }
+    .diff-btn { padding:3px 8px; border-radius:5px; font-size:12px; font-weight:600; color:var(--text-muted); transition:all .12s; }
+    .diff-btn:hover { color:var(--text-primary); }
+    .diff-btn.active { background:var(--indigo-600); color:#fff; }
+    .score-summary-group { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .score-chip { display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; padding:3px 9px; border-radius:6px; background:var(--surface); border:1px solid var(--border); }
+    .score-chip.pass { background:var(--emerald-50); border-color:var(--emerald-200); color:var(--emerald-700); }
+    .score-chip.fail { background:var(--rose-50); border-color:var(--rose-200); color:var(--rose-700); }
+    .score-arrow { font-size:12px; color:var(--text-faint); font-weight:700; }
+    .retest-insert-btn { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:7px; font-size:12.5px; font-weight:700; background:var(--rose-600); color:#fff; }
+    .retest-insert-btn:hover { background:var(--rose-700); }
+
+    .review-row { display:flex; flex-direction:column; gap:8px; }
+    .tag-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .tag-row-label { font-size:12px; font-weight:600; color:var(--text-muted); margin-right:2px; }
+    .cause-tag-btn { padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; border:1px solid var(--border); background:var(--surface); color:var(--text-secondary); transition:all .14s; }
+    .cause-tag-btn:hover { border-color:var(--indigo-200); color:var(--indigo-700); background:var(--indigo-50); }
+    .cause-tag-btn.selected { background:var(--indigo-600); border-color:var(--indigo-600); color:#fff; }
+    .inline-memo-input { width:100%; border:1px solid var(--border); background:var(--bg); border-radius:var(--radius-sm); padding:7px 11px; font-size:13px; outline:none; }
+    .inline-memo-input::placeholder { color:var(--text-faint); }
+    .inline-memo-input:focus { background:#fff; border-color:var(--indigo-500); box-shadow:0 0 0 2px rgba(99,102,241,.12); }
+
+    .card-footer-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:2px; }
+    .action-group { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .btn-action { display:inline-flex; align-items:center; gap:5px; padding:6px 11px; border-radius:var(--radius-sm); font-size:12.5px; font-weight:600; border:1px solid var(--border); background:var(--surface); color:var(--text-secondary); transition:all .15s; }
+    .btn-action:hover { background:var(--surface-subtle); border-color:var(--border-strong); color:var(--text-primary); }
+    .btn-action.holiday:hover { background:var(--amber-50); border-color:var(--amber-200); color:var(--amber-700); }
+    .btn-action.extra:hover { background:var(--indigo-50); border-color:var(--indigo-200); color:var(--indigo-700); }
+    .btn-action.danger { color:var(--rose-600); border-color:var(--rose-200); background:var(--rose-50); }
+    .btn-action.danger:hover { background:var(--rose-100); }
+
+    .holiday-card { background:var(--amber-50); border:1.5px dashed var(--amber-200); border-radius:var(--radius-md); padding:13px 18px; display:grid; grid-template-columns:124px minmax(0,1fr); gap:16px; align-items:center; }
+    .holiday-card .date-col { border-right-color:var(--amber-200); }
+    .holiday-body { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .holiday-info { display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex:1 1 200px; }
+    .holiday-badge { font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--amber-100); color:var(--amber-700); border:1px solid var(--amber-200); }
+    .holiday-reason-input { border:1px solid transparent; background:rgba(255,255,255,.7); border-radius:7px; padding:5px 10px; font-size:14px; font-weight:600; min-width:180px; flex:1; max-width:320px; outline:none; }
+    .holiday-reason-input:focus { background:#fff; border-color:var(--amber-200); }
+    .holiday-hint { font-size:12.5px; color:var(--amber-700); }
+
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.45); backdrop-filter:blur(2px); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
+    .modal-backdrop.open { display:flex; }
+    .modal { width:100%; max-width:480px; background:var(--surface); border-radius:var(--radius-lg); box-shadow:var(--shadow-md); border:1px solid var(--border); overflow:hidden; }
+    .modal-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    .modal-header h3 { margin:0; font-size:16px; font-weight:700; }
+    .modal-body { padding:18px 20px; display:flex; flex-direction:column; gap:14px; }
+    .field { display:flex; flex-direction:column; gap:5px; }
+    .field label { font-size:13px; font-weight:600; color:var(--text-secondary); }
+    .field input,.field textarea,.field select { width:100%; border:1px solid var(--border-strong); border-radius:var(--radius-sm); padding:9px 12px; font-size:15px; background:#fff; outline:none; }
+    .field input:focus,.field textarea:focus,.field select:focus { border-color:var(--indigo-500); box-shadow:0 0 0 3px rgba(99,102,241,.14); }
+    .field-row { display:grid; grid-template-columns:1fr 120px; gap:10px; }
+    .preset-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+    .preset-chip { padding:5px 10px; border-radius:999px; font-size:12px; font-weight:600; background:var(--surface-subtle); color:var(--text-secondary); border:1px solid var(--border); }
+    .preset-chip:hover { background:var(--indigo-50); border-color:var(--indigo-200); color:var(--indigo-700); }
+    .modal-footer { padding:14px 20px; border-top:1px solid var(--border); background:var(--bg); display:flex; justify-content:flex-end; gap:8px; }
+    .modal-footer-split { justify-content:space-between; flex-wrap:wrap; }
+    .modal-order-group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .btn-primary { padding:9px 16px; border-radius:var(--radius-sm); background:var(--indigo-600); color:#fff; font-size:14px; font-weight:600; }
+    .btn-primary:hover { background:var(--indigo-700); }
+
+    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(16px); background:var(--text-primary); color:#fff; padding:11px 18px; border-radius:999px; font-size:13.5px; font-weight:500; box-shadow:var(--shadow-md); opacity:0; pointer-events:none; transition:opacity .2s,transform .2s; z-index:60; max-width:calc(100vw - 32px); text-align:center; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .empty-state { text-align:center; padding:40px 20px; color:var(--text-muted); background:var(--surface); border:1px dashed var(--border-strong); border-radius:var(--radius-md); }
+
+    @media (max-width:1024px) {
+      .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .charts-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .charts-grid .chart-card:last-child { grid-column:1 / -1; }
+    }
+    @media (max-width:860px) { .dashboard-grid { grid-template-columns:1fr; } }
+    @media (max-width:680px) {
+      .topbar-inner { padding:12px 14px; }
+      .container { padding:16px 14px 56px; gap:16px; }
+      .kpi-grid { gap:10px; }
+      .kpi-card { padding:14px; }
+      .kpi-value { font-size:20px; }
+      .charts-grid { grid-template-columns:1fr; }
+      .charts-grid .chart-card:last-child { grid-column:auto; }
+      .today-card,.settings-card { padding:17px 15px; }
+      .session-card,.holiday-card { grid-template-columns:1fr; gap:12px; padding:15px 14px; }
+      .date-col { flex-direction:row; align-items:center; justify-content:space-between; border-right:none; border-bottom:1px solid var(--border); padding-right:0; padding-bottom:10px; flex-wrap:wrap; }
+      .holiday-card .date-col { border-bottom-color:var(--amber-200); }
+      .today-controls { flex-direction:column; align-items:stretch; }
+      .wrong-count-wrap { justify-content:space-between; }
+      .card-top-row { flex-direction:column; }
+      .card-top-actions { width:100%; justify-content:space-between; }
+      .field-row { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 10h6"/><path d="M12 7v6"/></svg>
+        </div>
+        <div>
+          <h1 class="brand-title">중1-1 수학 학습 플래너</h1>
+          <p class="brand-sub">숨마쿰라우데 개념기본서 1-1 · 주 3회 (화·목·토)</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="save-indicator" id="saveIndicator"><span class="save-dot"></span>자동 저장됨</span>
+        <button type="button" class="btn-ghost" id="btnExport">JSON 내보내기(백업)</button>
+        <button type="button" class="btn-ghost" id="btnImport">JSON 불러오기(복원)</button>
+        <input type="file" id="importFileInput" accept="application/json" style="display:none" />
+        <button type="button" class="btn-ghost" id="btnReset">초기화</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" id="kpiGrid" aria-label="실시간 학습 현황 지표"></section>
+
+    <section class="dashboard-grid" aria-label="오늘의 할 일 및 일정 설정">
+      <div class="card today-card" id="todayCard"></div>
+      <div class="card settings-card" id="settingsCard"></div>
+    </section>
+
+    <section aria-label="학습 성취도 및 오답 분석 그래프">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>학습 성취도 & 오답 분석</h2>
+          <p>데일리 테스트 점수, 재시험 결과, 오답 원인 태그를 수정하면 그래프가 실시간으로 업데이트됩니다.</p>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-card-head"><h3>회차별 테스트 점수 추이</h3><span>1차 vs 2차 재시험 (%)</span></div>
+          <div class="chart-canvas-wrap">
+            <canvas id="trendChart"></canvas>
+            <div class="chart-empty" id="trendEmpty" style="display:none">테스트 점수를 입력하면 추이 그래프가 표시됩니다.</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-head"><h3>대단원별 평균 정답률</h3><span>취약 단원 비교 (%)</span></div>
+          <div class="chart-canvas-wrap">
+            <canvas id="unitChart"></canvas>
+            <div class="chart-empty" id="unitEmpty" style="display:none">단원별 테스트 점수가 입력되면 비교 그래프가 표시됩니다.</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-head"><h3>누적 오답 원인 분포</h3><span>태그 비율</span></div>
+          <div class="chart-canvas-wrap">
+            <canvas id="tagChart"></canvas>
+            <div class="chart-empty" id="tagEmpty" style="display:none">회차 카드에서 오답 원인 태그를 선택하면 비율이 표시됩니다.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="스마트 일정표">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>화·목·토 스마트 일정표</h2>
+          <p>숨마쿰라우데 22회차 진도와 라이트쎈 숙제 분량이 매칭되어 있습니다. 클릭해 바로 수정할 수 있습니다.</p>
+        </div>
+        <div class="section-actions">
+          <button type="button" class="btn-ghost" id="btnBulkHomework">숙제 일괄 설정</button>
+          <button type="button" class="btn-indigo-soft" id="btnAddSession">+ 새 회차(진도) 추가</button>
+        </div>
+      </div>
+      <div class="rule-banner">
+        <strong>공통 풀이 규칙</strong>
+        <span>라이트쎈 A단계 전체 + B단계 전체 풀이 기준 (하루 15~20분 컷 유지) · 16~17회차는 부담 시 집중 체크 유형 우선 풀이 후 나머지 보충 분리 권장</span>
+      </div>
+
+      <div class="filter-bar">
+        <div class="unit-tabs" id="unitTabs" role="tablist" aria-label="단원 필터"></div>
+        <div class="filter-checks">
+          <label class="filter-check-label"><input type="checkbox" id="onlyRetestCheckbox" />재시험 필요만 보기</label>
+          <label class="filter-check-label"><input type="checkbox" id="onlyPendingCheckbox" />미완료만 보기</label>
+        </div>
+      </div>
+
+      <div class="schedule-list" id="scheduleList"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="editModalTitle">진도 · 숙제 설정</h3>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="닫기">✕</button>
+      </div>
+      <form id="editForm">
+        <div class="modal-body">
+          <input type="hidden" id="editId" />
+          <input type="hidden" id="editMode" value="edit" />
+          <div class="field-row">
+            <div class="field">
+              <label for="editUnit">대단원</label>
+              <select id="editUnit">
+                <option value="I. 소인수분해">I. 소인수분해</option>
+                <option value="II. 정수와 유리수">II. 정수와 유리수</option>
+                <option value="III. 문자와 식">III. 문자와 식</option>
+                <option value="IV. 좌표평면과 그래프">IV. 좌표평면과 그래프</option>
+                <option value="전 범위 총정리">전 범위 총정리</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="editDuration">예상 시간(분)</label>
+              <input type="number" id="editDuration" min="15" max="180" step="5" required />
+            </div>
+          </div>
+          <div class="field" id="insertPositionWrap" style="display:none">
+            <label for="insertPositionSelect">추가 위치</label>
+            <select id="insertPositionSelect"></select>
+          </div>
+          <div class="field">
+            <label for="editTitle">진도 (학습 내용 / 교재 페이지)</label>
+            <input type="text" id="editTitle" placeholder="예: 03 최대공약수와 그 활용 (p.32~37)" required />
+          </div>
+          <div class="field">
+            <label for="editHomework">숙제 분량 (수·금·일)</label>
+            <input type="text" id="editHomework" placeholder="예: 라이트쎈 기본 유형 6~8문제" required />
+            <div class="preset-row" id="editHwPresets">
+              <button type="button" class="preset-chip" data-preset="라이트쎈 기본 유형 6~8문제">라이트쎈 6~8문제</button>
+              <button type="button" class="preset-chip" data-preset="라이트쎈 기본 유형 10문제">라이트쎈 10문제</button>
+              <button type="button" class="preset-chip" data-preset="틀린 문제 오답 정리">오답 정리</button>
+              <button type="button" class="preset-chip" data-preset="대단원 오답 정리 + 라이트쎈 6문제">마무리 + 6문제</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="editMemo">오답 / 수업 메모</label>
+            <textarea id="editMemo" rows="2" placeholder="취약 개념이나 다음 수업 전 확인할 내용을 적어두세요."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer modal-footer-split">
+          <div class="modal-order-group" id="editModalExtraControls">
+            <button type="button" class="btn-ghost" id="btnMoveUp">↑ 앞으로</button>
+            <button type="button" class="btn-ghost" id="btnMoveDown">↓ 뒤로</button>
+            <button type="button" class="btn-action danger" id="btnDeleteSession">회차 삭제</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-left:auto">
+            <button type="button" class="btn-ghost" id="cancelModalBtn">취소</button>
+            <button type="submit" class="btn-primary" id="editSubmitBtn">저장하기</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="bulkHwModal" role="dialog" aria-modal="true" aria-labelledby="bulkHwModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="bulkHwModalTitle">숙제 일괄 설정</h3>
+        <button type="button" class="icon-btn" id="closeBulkModalBtn" aria-label="닫기">✕</button>
+      </div>
+      <form id="bulkHwForm">
+        <div class="modal-body">
+          <div class="field">
+            <label for="bulkTargetSelect">적용 대상</label>
+            <select id="bulkTargetSelect">
+              <option value="ALL_PENDING">미완료 회차 전체</option>
+              <option value="I. 소인수분해">I. 소인수분해 (미완료)</option>
+              <option value="II. 정수와 유리수">II. 정수와 유리수 (미완료)</option>
+              <option value="III. 문자와 식">III. 문자와 식 (미완료)</option>
+              <option value="IV. 좌표평면과 그래프">IV. 좌표평면과 그래프 (미완료)</option>
+              <option value="전 범위 총정리">전 범위 총정리 (미완료)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bulkHwInput">지정할 숙제 분량</label>
+            <input type="text" id="bulkHwInput" placeholder="예: 라이트쎈 기본 유형 8문제 + 개념 복습" required />
+            <div class="preset-row" id="bulkHwPresets">
+              <button type="button" class="preset-chip" data-preset="라이트쎈 기본 유형 6~8문제">라이트쎈 6~8문제</button>
+              <button type="button" class="preset-chip" data-preset="라이트쎈 기본 유형 10문제">라이트쎈 10문제</button>
+              <button type="button" class="preset-chip" data-preset="개념원리 확인체크 + 라이트쎈 6문제">확인체크 + 6문제</button>
+              <button type="button" class="preset-chip" data-preset="틀린 문제 오답 정리 + 유사 5문제">오답 + 유사 5문제</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" id="cancelBulkModalBtn">취소</button>
+          <button type="submit" class="btn-primary">일괄 적용</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "math_planner_m1_1_v1";
+      const SCHEMA_VERSION = 3;
+      const STUDY_DAYS = [2, 4, 6];
+      const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+      const UNITS = ["전체", "I. 소인수분해", "II. 정수와 유리수", "III. 문자와 식", "IV. 좌표평면과 그래프", "전 범위 총정리"];
+      const MAIN_UNITS = ["I. 소인수분해", "II. 정수와 유리수", "III. 문자와 식", "IV. 좌표평면과 그래프"];
+      const DIFFICULTIES = ["상", "중", "하", "종합"];
+      const WRONG_TAGS = ["#개념부족", "#계산실수", "#문제잘못읽음", "#찍어서맞힘"];
+
+      const formatDateISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const parseLocalDate = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+      const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+      const getDefaultStartDate = () => {
+        const t = new Date(), c = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+        while (!STUDY_DAYS.includes(c.getDay())) c.setDate(c.getDate() - 1);
+        return formatDateISO(c);
+      };
+      const getNextStudyDateOnOrAfter = (d) => {
+        const c = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        while (!STUDY_DAYS.includes(c.getDay())) c.setDate(c.getDate() + 1);
+        return c;
+      };
+      const getNextStudyDateAfter = (d) => getNextStudyDateOnOrAfter(addDays(d, 1));
+      const formatKoreanDate = (iso) => {
+        const d = parseLocalDate(iso), m = d.getMonth() + 1, day = d.getDate();
+        return { short:`${m}월 ${day}일`, full:`${d.getFullYear()}.${String(m).padStart(2,"0")}.${String(day).padStart(2,"0")}`, dow:DAY_NAMES[d.getDay()], hwDow:DAY_NAMES[(d.getDay()+1)%7], isToday:iso===formatDateISO(new Date()) };
+      };
+      const formatDurationHM = (mins) => {
+        const v = Math.max(0, Math.round(mins)), h = Math.floor(v / 60), m = v % 60;
+        return h === 0 ? `${m}분` : (m === 0 ? `${h}시간` : `${h}시간 ${m}분`);
+      };
+      const makeId = (p) => `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const hasNumValue = (v) => v !== "" && v !== null && v !== undefined && !Number.isNaN(Number(v));
+      const escapeHtml = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+
+      const CURRICULUM_DATA = [
+        { id:"session_1", unit:"I. 소인수분해", title:"01 소수와 합성수(p.18), 02 소인수분해(p.25)", duration:60, homework:"[01 소인수분해] A단계 전체 + B단계 유형 01~06", focusTypes:"집중 01, 03, 05", completed:true, testTotal:20, testWrong:6, testDifficulty:"중", memo:"" },
+        { id:"session_2", unit:"I. 소인수분해", title:"소인수분해 유형, 최대공약수", duration:60, homework:"[01 소인수분해] B단계 유형 07~12 / [02 최대공약수와 최소공배수] A단계(최대공약수 파트)", focusTypes:"집중 07, 10, 11" },
+        { id:"session_3", unit:"I. 소인수분해", title:"최소공배수, 유형", duration:60, homework:"[02 최대공약수와 최소공배수] A단계(나머지) + B단계 유형 01~07", focusTypes:"집중 02, 03, 05, 07" },
+        { id:"session_4", unit:"I. 소인수분해", title:"Ⅰ단원 마무리", duration:65, homework:"[02 최대공약수와 최소공배수] B단계 유형 08~14 / [01, 02 단원] 학교시험 Preview (토요일 테스트용)", focusTypes:"활용 유형(11~14) 대표문제 위주" },
+        { id:"session_5", unit:"II. 정수와 유리수", title:"정수와 유리수의 뜻, 대소 관계", duration:55, homework:"[03 정수와 유리수] A단계 전체 + B단계 유형 01~08", focusTypes:"집중 01, 04, 07" },
+        { id:"session_6", unit:"II. 정수와 유리수", title:"정수와 유리수의 덧셈, 뺄셈", duration:60, homework:"[03 정수와 유리수] B단계 유형 09~14 / [04 유리수의 계산] A단계(덧셈·뺄셈 파트)", focusTypes:"집중 12" },
+        { id:"session_7", unit:"II. 정수와 유리수", title:"덧셈·뺄셈 집중 점검", duration:65, homework:"[04 유리수의 계산] B단계 유형 01~11 / [03 정수와 유리수] 학교시험 Preview (토요일 테스트용)", focusTypes:"집중 01, 03, 05" },
+        { id:"session_8", unit:"II. 정수와 유리수", title:"정수와 유리수의 곱셈, 나눗셈", duration:65, homework:"[04 유리수의 계산] A단계(곱셈·나눗셈 파트) + B단계 유형 12~18", focusTypes:"집중 12, 14, 18" },
+        { id:"session_9", unit:"II. 정수와 유리수", title:"사칙연산 혼합 계산", duration:70, homework:"[04 유리수의 계산] B단계 유형 19~24", focusTypes:"집중 20, 21" },
+        { id:"session_10", unit:"II. 정수와 유리수", title:"Ⅱ단원 마무리", duration:65, homework:"[04 유리수의 계산] 학교시험 Preview + 부록(Ⅱ단원 대단원 모의고사)", focusTypes:"부호·거듭제곱 오답 재풀이" },
+        { id:"session_11", unit:"III. 문자와 식", title:"문자의 사용, 식의 값", duration:60, homework:"[05 문자의 사용과 식] A단계(문자·식의 값 파트) + B단계 유형 01~11", focusTypes:"집중 03, 07, 09, 10" },
+        { id:"session_12", unit:"III. 문자와 식", title:"일차식의 곱셈·나눗셈, 덧셈·뺄셈", duration:60, homework:"[05 문자의 사용과 식] A단계(일차식 파트) + B단계 유형 12~17", focusTypes:"집중 12, 16" },
+        { id:"session_13", unit:"III. 문자와 식", title:"일차식 중단원 마무리", duration:60, homework:"[05 문자의 사용과 식] B단계 유형 18~21 + 학교시험 Preview", focusTypes:"집중 18, 20" },
+        { id:"session_14", unit:"III. 문자와 식", title:"방정식과 그 해, 일차방정식 풀이", duration:65, homework:"[06 일차방정식의 풀이] A단계 전체 + B단계 유형 01~09", focusTypes:"집중 06" },
+        { id:"session_15", unit:"III. 문자와 식", title:"분수·소수 계수 풀이", duration:65, homework:"[06 일차방정식의 풀이] B단계 유형 10~16 + 학교시험 Preview", focusTypes:"집중 10, 11, 12, 14" },
+        { id:"session_16", unit:"III. 문자와 식", title:"일차방정식의 활용", duration:70, homework:"[07 일차방정식의 활용] A단계 전체 + B단계 유형 01~10", focusTypes:"집중 02, 06, 08, 10", memo:"유형이 많고 난이도가 높음 — 버거워하면 집중 유형(02, 06, 08, 10)만 먼저 풀리고 나머지는 보충 회차로 분리" },
+        { id:"session_17", unit:"III. 문자와 식", title:"Ⅲ단원 마무리", duration:65, homework:"[07 일차방정식의 활용] B단계 유형 11~18 (대표문제 위주) + 학교시험 Preview", focusTypes:"집중 11, 16, 18", memo:"버거워하면 집중 유형(11, 16, 18)만 먼저 풀리고 나머지는 보충 회차로 분리" },
+        { id:"session_18", unit:"IV. 좌표평면과 그래프", title:"순서쌍과 좌표, 그래프", duration:60, homework:"[08 좌표평면과 그래프] A단계 전체 + B단계 유형 01~10", focusTypes:"집중 03, 05, 08, 10" },
+        { id:"session_19", unit:"IV. 좌표평면과 그래프", title:"정비례", duration:60, homework:"[08 좌표평면과 그래프] 학교시험 Preview / [09 정비례와 반비례] A단계(정비례 파트) + B단계 유형 01~07", focusTypes:"집중 03, 06" },
+        { id:"session_20", unit:"IV. 좌표평면과 그래프", title:"반비례", duration:60, homework:"[09 정비례와 반비례] A단계(반비례 파트) + B단계 유형 08~14", focusTypes:"집중 10, 13" },
+        { id:"session_21", unit:"IV. 좌표평면과 그래프", title:"Ⅳ단원 마무리", duration:60, homework:"[09 정비례와 반비례] B단계 유형 15~16 + 학교시험 Preview", focusTypes:"집중 15" },
+        { id:"session_22", unit:"전 범위 총정리", title:"전 범위 총정리", duration:70, homework:"부록 [대단원 모의고사] 중 미완료 단원 + 전체 오답 유형 재풀이", focusTypes:"취약 단원 집중 보완" }
+      ];
+      const CURRICULUM_MAP = Object.fromEntries(CURRICULUM_DATA.map((c) => [c.id, c]));
+
+      function createInitialCurriculum() {
+        return CURRICULUM_DATA.map((it) => ({
+          id:it.id, type:"session", isExtra:false, isRetest:false, parentSessionId:null,
+          unit:it.unit, title:it.title, duration:it.duration, homework:it.homework, focusTypes:it.focusTypes || "",
+          completed:Boolean(it.completed), homeworkDone:false, wrongCount:"",
+          testTotal:it.testTotal ?? 20, testWrong:it.testWrong ?? "", testDifficulty:it.testDifficulty ?? "중",
+          retestWrong:"", wrongTags:[], memo:it.memo || ""
+        }));
+      }
+
+      const createDefaultState = () => ({ schemaVersion:SCHEMA_VERSION, startDate:getDefaultStartDate(), retestRule:{ mode:"wrong", maxWrong:4, minScore:80 }, items:createInitialCurriculum() });
+
+      function normalizeState(raw) {
+        const fb = createDefaultState();
+        if (!raw || !Array.isArray(raw.items) || !raw.startDate) return fb;
+        const prevV = raw.schemaVersion || 1;
+        const r = raw.retestRule || fb.retestRule;
+        const retestRule = { mode:r.mode === "score" ? "score" : "wrong", maxWrong:Math.max(1, Math.min(100, parseInt(r.maxWrong, 10) || 4)), minScore:Math.max(10, Math.min(100, parseInt(r.minScore, 10) || 80)) };
+        const items = raw.items.map((it) => {
+          if (it.type === "holiday") return { id:it.id || makeId("holiday"), type:"holiday", reason:it.reason || "가족여행 / 휴강" };
+          const legacyFirst = prevV < 2 && it.id === "session_1" && !hasNumValue(it.testWrong);
+          const preset = prevV < 3 ? CURRICULUM_MAP[it.id] : null;
+          return {
+            id:it.id || makeId("session"), type:"session", isExtra:Boolean(it.isExtra), isRetest:Boolean(it.isRetest), parentSessionId:it.parentSessionId || null,
+            unit:it.unit || "I. 소인수분해",
+            title:preset ? preset.title : (it.title || ""),
+            duration:Math.max(15, Math.min(180, parseInt(it.duration, 10) || 60)),
+            homework:preset ? preset.homework : (it.homework || ""),
+            focusTypes:preset ? (preset.focusTypes || "") : (typeof it.focusTypes === "string" ? it.focusTypes : ""),
+            completed:Boolean(it.completed), homeworkDone:Boolean(it.homeworkDone),
+            wrongCount:hasNumValue(it.wrongCount) ? Math.max(0, parseInt(it.wrongCount, 10)) : "",
+            testTotal:Math.max(1, Math.min(200, parseInt(it.testTotal, 10) || 20)),
+            testWrong:legacyFirst ? 6 : (hasNumValue(it.testWrong) ? Math.max(0, parseInt(it.testWrong, 10)) : ""),
+            testDifficulty:DIFFICULTIES.includes(it.testDifficulty) ? it.testDifficulty : "중",
+            retestWrong:hasNumValue(it.retestWrong) ? Math.max(0, parseInt(it.retestWrong, 10)) : "",
+            wrongTags:Array.isArray(it.wrongTags) ? it.wrongTags.filter((t) => WRONG_TAGS.includes(t)) : [],
+            memo:typeof it.memo === "string" && it.memo ? it.memo : (preset && preset.memo ? preset.memo : "")
+          };
+        });
+        return { schemaVersion:SCHEMA_VERSION, startDate:raw.startDate, retestRule, items };
+      }
+
+      function loadState() {
+        try { const s = localStorage.getItem(STORAGE_KEY); return s ? normalizeState(JSON.parse(s)) : createDefaultState(); }
+        catch { return createDefaultState(); }
+      }
+
+      let state = loadState(), activeUnit = "전체", onlyPending = false, onlyRetest = false, focusedTodayId = null;
+      const charts = { trend:null, unit:null, tag:null };
+
+      const IS_SERVER_MODE = Boolean(typeof window !== "undefined" && window.location && /^https?:$/.test(window.location.protocol) && typeof fetch === "function");
+      const CLIENT_ID = `client_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      let serverConnected = false, serverBackend = "unknown", lastSyncedUpdatedAt = null, pendingServerPush = false, serverSaveTimer = null, syncPollTimer = null, eventSource = null;
+
+      function updateSaveIndicator(mode, label) {
+        const el = document.getElementById("saveIndicator");
+        if (el) el.innerHTML = `<span class="${mode ? `save-dot ${mode}` : "save-dot"}"></span>${escapeHtml(label)}`;
+      }
+      const getSyncedLabel = () => (serverBackend === "supabase" ? "Supabase 동기화됨" : "서버 동기화됨");
+
+      async function pushStateToServer(useKeepalive = false) {
+        if (!IS_SERVER_MODE) return;
+        pendingServerPush = false;
+        if (!useKeepalive) updateSaveIndicator("syncing", "서버 저장 중...");
+        try {
+          const res = await fetch("/api/state", {
+            method:"PUT", headers:{ "Content-Type":"application/json", "X-Client-Id":CLIENT_ID },
+            body:JSON.stringify({ state }), keepalive:useKeepalive
+          });
+          if (res.status === 503) { serverConnected = false; updateSaveIndicator("offline", "Supabase 설정 필요 (로컬 저장)"); return; }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json().catch(() => ({}));
+          if (data && data.updatedAt) lastSyncedUpdatedAt = data.updatedAt;
+          serverConnected = true;
+          updateSaveIndicator("", serverBackend === "supabase" ? "Supabase 저장됨" : "서버에 저장됨");
+          clearTimeout(saveState._timer);
+          saveState._timer = setTimeout(() => updateSaveIndicator("", getSyncedLabel()), 1500);
+        } catch {
+          serverConnected = false;
+          updateSaveIndicator("offline", "오프라인 (로컬 저장됨)");
+        }
+      }
+
+      function scheduleServerPush() {
+        if (!IS_SERVER_MODE) return;
+        pendingServerPush = true;
+        clearTimeout(serverSaveTimer);
+        serverSaveTimer = setTimeout(() => pushStateToServer(false), 300);
+      }
+
+      async function fetchStateFromServer(notify = false) {
+        if (!IS_SERVER_MODE) return;
+        try {
+          const res = await fetch("/api/state", { cache:"no-store" });
+          if (res.status === 503) { serverConnected = false; updateSaveIndicator("offline", "Supabase 설정 필요 (로컬 저장)"); return; }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          serverConnected = true;
+          if (data && data.exists && data.state) {
+            const needsSchemaUpgrade = (data.state.schemaVersion || 1) < SCHEMA_VERSION;
+            lastSyncedUpdatedAt = data.updatedAt || null;
+            state = normalizeState(data.state);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+            renderAll();
+            updateSaveIndicator("", getSyncedLabel());
+            if (needsSchemaUpgrade) {
+              await pushStateToServer(false);
+            } else if (notify) {
+              showToast("다른 기기의 변경 사항을 동기화했습니다.");
+            }
+          } else {
+            await pushStateToServer(false);
+          }
+        } catch {
+          serverConnected = false;
+          updateSaveIndicator("offline", "로컬 저장 모드");
+        }
+      }
+
+      async function checkRemoteMetaUpdate() {
+        if (!IS_SERVER_MODE || pendingServerPush) return;
+        if (typeof document !== "undefined" && document.hidden) return;
+        try {
+          const res = await fetch("/api/state?meta=1", { cache:"no-store" });
+          if (!res.ok) return;
+          const meta = await res.json();
+          if (meta && meta.exists && meta.updatedAt && meta.updatedAt !== lastSyncedUpdatedAt) await fetchStateFromServer(true);
+        } catch {}
+      }
+
+      function startPollingSync() {
+        clearInterval(syncPollTimer);
+        syncPollTimer = setInterval(checkRemoteMetaUpdate, 5000);
+        if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+          document.addEventListener("visibilitychange", () => { if (!document.hidden) checkRemoteMetaUpdate(); });
+        }
+      }
+
+      function connectServerEvents() {
+        if (!IS_SERVER_MODE || typeof EventSource === "undefined") return;
+        try {
+          if (eventSource) eventSource.close();
+          eventSource = new EventSource(`/api/events?clientId=${encodeURIComponent(CLIENT_ID)}`);
+          eventSource.addEventListener("connected", () => { serverConnected = true; updateSaveIndicator("", getSyncedLabel()); });
+          eventSource.addEventListener("update", () => { if (!pendingServerPush) fetchStateFromServer(true); });
+          eventSource.onerror = () => { if (serverConnected) { serverConnected = false; updateSaveIndicator("offline", "서버 재연결 중..."); } };
+        } catch {}
+      }
+
+      async function initServerConnection() {
+        if (!IS_SERVER_MODE) { updateSaveIndicator("local", "로컬 자동 저장"); return; }
+        updateSaveIndicator("syncing", "서버 연결 중...");
+        let supportsSse = false;
+        try {
+          const hRes = await fetch("/api/health", { cache:"no-store" });
+          if (hRes.ok) {
+            const hData = await hRes.json();
+            serverBackend = hData.backend || "local";
+            supportsSse = Boolean(hData.sse);
+            if (hData.configured === false) { updateSaveIndicator("offline", "Supabase 설정 필요 (로컬 저장)"); return; }
+          }
+        } catch {}
+        await fetchStateFromServer(false);
+        if (supportsSse) connectServerEvents();
+        else if (serverConnected) startPollingSync();
+      }
+
+      function saveState(showPulse = true, syncToServer = true) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (IS_SERVER_MODE && syncToServer) {
+            scheduleServerPush();
+          } else if (showPulse) {
+            updateSaveIndicator(IS_SERVER_MODE ? "" : "local", IS_SERVER_MODE ? "방금 저장됨" : "로컬 저장됨");
+            clearTimeout(saveState._timer);
+            saveState._timer = setTimeout(() => updateSaveIndicator(IS_SERVER_MODE ? "" : "local", IS_SERVER_MODE ? getSyncedLabel() : "로컬 자동 저장"), 1500);
+          }
+        } catch { showToast("브라우저 저장 공간에 저장하지 못했습니다."); }
+      }
+
+      if (IS_SERVER_MODE && typeof window.addEventListener === "function") {
+        window.addEventListener("beforeunload", () => {
+          if (pendingServerPush) { clearTimeout(serverSaveTimer); pushStateToServer(true); }
+        });
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function evaluateTest(session) {
+        const total = Math.max(1, parseInt(session.testTotal, 10) || 20);
+        const rule = state.retestRule;
+        const calc = (wRaw) => {
+          if (!hasNumValue(wRaw)) return null;
+          const wrong = Math.max(0, Math.min(total, parseInt(wRaw, 10))), correct = total - wrong, pct = Math.round((correct / total) * 100);
+          const fail = rule.mode === "wrong" ? wrong >= rule.maxWrong : pct < rule.minScore;
+          return { total, wrong, correct, pct, fail };
+        };
+        const first = calc(session.testWrong), second = calc(session.retestWrong);
+        let status = "none";
+        if (first) status = !first.fail ? "pass" : (second && !second.fail ? "retest-pass" : "fail");
+        return { total, first, second, status, effectivePct: second ? second.pct : (first ? first.pct : null) };
+      }
+
+      function computeSchedule() {
+        let cursor = getNextStudyDateOnOrAfter(parseLocalDate(state.startDate));
+        let reg = 0, lastReg = 0, ex = 0, rt = 0;
+        return state.items.map((item, idx) => {
+          const date = formatDateISO(cursor);
+          cursor = getNextStudyDateAfter(cursor);
+          if (item.type === "holiday") return { ...item, index:idx, date };
+          let label;
+          if (!item.isExtra) { reg += 1; lastReg = reg; ex = 0; rt = 0; label = `${reg}회차`; }
+          else if (item.isRetest) { rt += 1; label = lastReg > 0 ? (rt > 1 ? `${lastReg}-재시험${rt}` : `${lastReg}-재시험`) : `재시험 ${rt}`; }
+          else { ex += 1; label = lastReg > 0 ? (ex > 1 ? `${lastReg}-보충${ex}` : `${lastReg}-보충`) : `보충 ${ex}`; }
+          return { ...item, index:idx, date, sessionLabel:label, evalResult:evaluateTest(item) };
+        });
+      }
+
+      function renderKpis(scheduled) {
+        const sessions = scheduled.filter((x) => x.type === "session");
+        const holidays = scheduled.filter((x) => x.type === "holiday");
+        const total = sessions.length, completed = sessions.filter((x) => x.completed), compCnt = completed.length;
+        const pct = total > 0 ? Math.round((compCnt / total) * 100) : 0;
+        const last = sessions[sessions.length - 1], endInfo = last ? formatKoreanDate(last.date) : null;
+        const extraCnt = sessions.filter((s) => s.isExtra && !s.isRetest).length, retestCnt = sessions.filter((s) => s.isRetest).length;
+        const primary = sessions.filter((s) => !(s.isRetest && s.parentSessionId));
+        const tested = primary.filter((s) => s.evalResult.first !== null);
+        const avgPct = tested.length > 0 ? Math.round(tested.reduce((a, s) => a + s.evalResult.effectivePct, 0) / tested.length) : null;
+        const avgFirst = tested.length > 0 ? Math.round(tested.reduce((a, s) => a + s.evalResult.first.pct, 0) / tested.length) : null;
+        const needRetest = primary.filter((s) => s.evalResult.status === "fail").length;
+        const totalMin = sessions.reduce((a, s) => a + (Number(s.duration) || 0), 0);
+        const compMin = completed.reduce((a, s) => a + (Number(s.duration) || 0), 0);
+
+        document.getElementById("kpiGrid").innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">전체 진행률</span><span class="kpi-icon">✓</span></div>
+            <div>
+              <div class="kpi-main"><span class="kpi-value indigo">${pct}%</span><span class="kpi-sub"><strong>${compCnt}</strong> / ${total}회 완료</span></div>
+              <div class="progress-track" style="margin-top:8px"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">예상 완강일</span><span class="kpi-icon">📅</span></div>
+            <div>
+              <div class="kpi-main"><span class="kpi-value">${endInfo ? `${endInfo.short}(${endInfo.dow})` : "-"}</span></div>
+              <div class="kpi-sub" style="margin-top:4px">${endInfo ? endInfo.full.slice(0,4)+"년 · " : ""}휴강 ${holidays.length} · 보충 ${extraCnt} · 재시험 ${retestCnt}</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">평균 테스트 정답률</span><span class="kpi-icon ${needRetest > 0 ? "rose" : "emerald"}">★</span></div>
+            <div>
+              <div class="kpi-main"><span class="kpi-value">${avgPct !== null ? `${avgPct}%` : "-"}</span><span class="kpi-sub">${tested.length > 0 ? `${tested.length}회 응시${avgPct !== avgFirst ? ` (1차 ${avgFirst}%)` : ""}` : "응시 기록 없음"}</span></div>
+              <div class="kpi-sub" style="margin-top:4px">재시험 필요 <span class="${needRetest > 0 ? "alert-num" : ""}">${needRetest}건</span></div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">누적 완료 / 총 학습 시간</span><span class="kpi-icon">⏱</span></div>
+            <div>
+              <div class="kpi-main"><span class="kpi-value">${formatDurationHM(compMin)}</span><span class="kpi-sub">/ 총 ${formatDurationHM(totalMin)}</span></div>
+              <div class="kpi-sub" style="margin-top:4px">완료 ${compMin.toLocaleString()}분 · 전체 ${totalMin.toLocaleString()}분</div>
+            </div>
+          </div>`;
+      }
+
+      function getTodayFocusContext(scheduled) {
+        const sessions = scheduled.filter((x) => x.type === "session");
+        const done = sessions.filter((x) => x.completed);
+        const lastCompleted = done.length > 0 ? done[done.length - 1] : null;
+        const nextUpcoming = sessions.find((x) => !x.completed) || null;
+        const autoTarget = (lastCompleted && !lastCompleted.homeworkDone) ? lastCompleted : (nextUpcoming || lastCompleted || sessions[0] || null);
+        let current = autoTarget;
+        if (focusedTodayId) { const f = sessions.find((s) => s.id === focusedTodayId); if (f) current = f; }
+        return { current, lastCompleted, nextUpcoming };
+      }
+
+      function renderTodayCard(scheduled) {
+        const container = document.getElementById("todayCard");
+        const { current, lastCompleted, nextUpcoming } = getTodayFocusContext(scheduled);
+        if (!current) { container.innerHTML = `<div class="empty-state">등록된 학습 회차가 없습니다.</div>`; return; }
+        const d = formatKoreanDate(current.date);
+        const switcher = lastCompleted && nextUpcoming && lastCompleted.id !== nextUpcoming.id
+          ? `<div class="today-switcher"><button type="button" class="switch-pill ${current.id===lastCompleted.id?"active":""}" data-focus-id="${lastCompleted.id}">최근 완료 (${escapeHtml(lastCompleted.sessionLabel)})</button><button type="button" class="switch-pill ${current.id===nextUpcoming.id?"active":""}" data-focus-id="${nextUpcoming.id}">다음 예정 (${escapeHtml(nextUpcoming.sessionLabel)})</button></div>`
+          : "";
+        const wrongVal = hasNumValue(current.wrongCount) ? current.wrongCount : "";
+        container.innerHTML = `
+          <div>
+            <div class="today-header">
+              <span class="today-eyebrow">오늘의 할 일 / 숙제</span>${switcher}
+            </div>
+            <div class="today-meta"><strong>${escapeHtml(current.sessionLabel)}</strong><span>·</span><span>${escapeHtml(current.unit)}</span><span>·</span><span>${d.short}(${d.dow}) 수업 (${current.duration}분)</span><span>·</span><span>${current.completed ? "최근 완료 회차 · 숙제 점검" : "다음 진행 회차 · 숙제 안내"}</span></div>
+            <input type="text" class="inline-edit-input today-title-input" value="${escapeHtml(current.title)}" data-action="input-today-title" data-id="${current.id}" placeholder="오늘 진도(학습 내용)를 입력하세요" aria-label="오늘 진도 수정" />
+          </div>
+          <div class="homework-box">
+            <div class="homework-label"><span>${d.hwDow}요일 라이트쎈 숙제 분량 (클릭해 바로 수정)</span><span>${current.homeworkDone ? "완료됨" : "진행 전"}</span></div>
+            <textarea rows="2" class="inline-edit-input today-hw-input" data-action="input-today-homework" data-id="${current.id}" placeholder="숙제 분량을 입력하세요" aria-label="오늘 숙제 수정">${escapeHtml(current.homework)}</textarea>
+            ${current.focusTypes ? `<div style="margin-top:6px"><span class="focus-chip">${escapeHtml(current.focusTypes)}</span></div>` : ""}
+          </div>
+          <div class="today-controls">
+            <button type="button" class="hw-toggle-btn ${current.homeworkDone ? "done" : ""}" data-action="toggle-today-hw" data-id="${current.id}">${current.homeworkDone ? "✓ 숙제 완료" : "○ 숙제 미완료 (완료로 표시)"}</button>
+            <div class="wrong-count-wrap">
+              <label for="todayWrongInput">숙제 틀린 개수</label>
+              <div class="stepper">
+                <button type="button" class="stepper-btn" data-action="step-wrong" data-id="${current.id}" data-delta="-1" aria-label="감소">−</button>
+                <input id="todayWrongInput" class="wrong-input" type="number" min="0" max="999" inputmode="numeric" placeholder="0" value="${escapeHtml(wrongVal)}" data-action="input-today-wrong" data-id="${current.id}" />
+                <button type="button" class="stepper-btn" data-action="step-wrong" data-id="${current.id}" data-delta="1" aria-label="증가">+</button>
+              </div>
+              <span style="font-size:13px;color:var(--text-muted);font-weight:600">개</span>
+            </div>
+          </div>`;
+      }
+
+      function renderSettingsCard() {
+        const r = state.retestRule;
+        const summary = r.mode === "wrong"
+          ? `데일리 테스트에서 <strong>${r.maxWrong}개 이상</strong> 틀리면 자동으로 [재시험 필요]로 판정됩니다.`
+          : `데일리 테스트 정답률이 <strong>${r.minScore}% 미만</strong>이면 자동으로 [재시험 필요]로 판정됩니다.`;
+        document.getElementById("settingsCard").innerHTML = `
+          <h2 class="settings-title">일정 & 재시험 커트라인 설정</h2>
+          <div class="setting-block">
+            <div class="setting-row">
+              <div class="setting-label"><strong>수업 시작일</strong><span>화·목·토 자동 배정 기준</span></div>
+              <input type="date" class="date-input" id="startDateInput" value="${escapeHtml(state.startDate)}" aria-label="수업 시작일" />
+            </div>
+          </div>
+          <div class="setting-block">
+            <div class="setting-label"><strong>자동 재시험 커트라인</strong><span>기준 변경 시 전체 회차 판정 즉시 반영</span></div>
+            <div class="cutline-controls">
+              <select id="cutlineModeSelect" class="select-input" aria-label="재시험 기준 방식">
+                <option value="wrong" ${r.mode === "wrong" ? "selected" : ""}>틀린 개수 기준</option>
+                <option value="score" ${r.mode === "score" ? "selected" : ""}>정답률(점수) 기준</option>
+              </select>
+              ${r.mode === "wrong"
+                ? `<label class="cutline-num-wrap"><input type="number" id="cutlineValueInput" min="1" max="100" value="${r.maxWrong}" /><span>개 이상 틀림</span></label>`
+                : `<label class="cutline-num-wrap"><input type="number" id="cutlineValueInput" min="10" max="100" step="5" value="${r.minScore}" /><span>% 미만</span></label>`}
+            </div>
+            <div class="cutline-summary">${summary}</div>
+          </div>`;
+      }
+
+      function renderCharts(scheduled) {
+        const hasChart = typeof window.Chart !== "undefined";
+        const sessions = scheduled.filter((x) => x.type === "session");
+        const primary = sessions.filter((s) => !(s.isRetest && s.parentSessionId));
+
+        const tested = primary.filter((s) => s.evalResult.first !== null);
+        const trendEmpty = document.getElementById("trendEmpty");
+        if (!hasChart || tested.length === 0) {
+          trendEmpty.textContent = hasChart ? "테스트 점수를 입력하면 추이 그래프가 표시됩니다." : "오프라인 환경에서는 차트를 불러올 수 없습니다.";
+          trendEmpty.style.display = "flex";
+          if (charts.trend) { charts.trend.destroy(); charts.trend = null; }
+        } else {
+          trendEmpty.style.display = "none";
+          const labels = tested.map((s) => s.sessionLabel);
+          const s1 = tested.map((s) => s.evalResult.first.pct);
+          const s2 = tested.map((s) => (s.evalResult.second ? s.evalResult.second.pct : null));
+          if (charts.trend) {
+            charts.trend.data.labels = labels; charts.trend.data.datasets[0].data = s1; charts.trend.data.datasets[1].data = s2; charts.trend.update("none");
+          } else {
+            charts.trend = new Chart(document.getElementById("trendChart"), {
+              type:"line",
+              data:{ labels, datasets:[
+                { label:"1차 정답률(%)", data:s1, borderColor:"#4f46e5", backgroundColor:"rgba(79,70,229,.1)", borderWidth:2.5, pointRadius:4.5, pointBackgroundColor:"#4f46e5", tension:.25, fill:true },
+                { label:"2차 재시험(%)", data:s2, borderColor:"#059669", backgroundColor:"#059669", borderWidth:2.5, borderDash:[5,4], pointRadius:5, pointBackgroundColor:"#059669", spanGaps:true, tension:.2 }
+              ]},
+              options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:"bottom", labels:{ boxWidth:10, usePointStyle:true, font:{ size:11.5 } } }, tooltip:{ callbacks:{ label:(c)=>`${c.dataset.label}: ${c.parsed.y}%` } } }, scales:{ y:{ min:0, max:100, ticks:{ stepSize:20, callback:(v)=>`${v}%` }, grid:{ color:"#f1f5f9" } }, x:{ grid:{ display:false } } } }
+            });
+          }
+        }
+
+        const unitLabels = ["I.소인수분해", "II.정수·유리수", "III.문자와 식", "IV.좌표·그래프"];
+        const unitAvgs = MAIN_UNITS.map((u) => {
+          const list = primary.filter((s) => s.unit === u && s.evalResult.effectivePct !== null);
+          return list.length ? Math.round(list.reduce((a, s) => a + s.evalResult.effectivePct, 0) / list.length) : null;
+        });
+        const unitEmpty = document.getElementById("unitEmpty");
+        if (!hasChart || !unitAvgs.some((v) => v !== null)) {
+          unitEmpty.textContent = hasChart ? "단원별 테스트 점수가 입력되면 비교 그래프가 표시됩니다." : "오프라인 환경에서는 차트를 불러올 수 없습니다.";
+          unitEmpty.style.display = "flex";
+          if (charts.unit) { charts.unit.destroy(); charts.unit = null; }
+        } else {
+          unitEmpty.style.display = "none";
+          const cutPct = state.retestRule.mode === "score" ? state.retestRule.minScore : Math.round(((20 - state.retestRule.maxWrong + 1) / 20) * 100);
+          const barData = unitAvgs.map((v) => (v === null ? 0 : v));
+          const barColors = unitAvgs.map((v) => (v === null ? "#e2e8f0" : (v < cutPct ? "#fb7185" : "#4f46e5")));
+          if (charts.unit) {
+            charts.unit.$unitAvgs = unitAvgs; charts.unit.data.datasets[0].data = barData; charts.unit.data.datasets[0].backgroundColor = barColors; charts.unit.update("none");
+          } else {
+            charts.unit = new Chart(document.getElementById("unitChart"), {
+              type:"bar",
+              data:{ labels:unitLabels, datasets:[{ label:"평균 정답률(%)", data:barData, backgroundColor:barColors, borderRadius:6, maxBarThickness:38 }] },
+              options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:(c)=>{ const v=(c.chart.$unitAvgs||[])[c.dataIndex]; return v===null||v===undefined ? "미응시" : `평균 정답률: ${v}%`; } } } }, scales:{ y:{ min:0, max:100, ticks:{ stepSize:20, callback:(v)=>`${v}%` }, grid:{ color:"#f1f5f9" } }, x:{ grid:{ display:false } } } }
+            });
+            charts.unit.$unitAvgs = unitAvgs;
+          }
+        }
+
+        const tagCounts = WRONG_TAGS.map((t) => sessions.reduce((n, s) => n + (Array.isArray(s.wrongTags) && s.wrongTags.includes(t) ? 1 : 0), 0));
+        const tagEmpty = document.getElementById("tagEmpty");
+        if (!hasChart || tagCounts.reduce((a, b) => a + b, 0) === 0) {
+          tagEmpty.textContent = hasChart ? "회차 카드에서 오답 원인 태그를 선택하면 비율이 표시됩니다." : "오프라인 환경에서는 차트를 불러올 수 없습니다.";
+          tagEmpty.style.display = "flex";
+          if (charts.tag) { charts.tag.destroy(); charts.tag = null; }
+        } else {
+          tagEmpty.style.display = "none";
+          if (charts.tag) {
+            charts.tag.data.datasets[0].data = tagCounts; charts.tag.update("none");
+          } else {
+            charts.tag = new Chart(document.getElementById("tagChart"), {
+              type:"doughnut",
+              data:{ labels:WRONG_TAGS, datasets:[{ data:tagCounts, backgroundColor:["#4f46e5","#f59e0b","#0ea5e9","#ec4899"], borderWidth:2, borderColor:"#fff" }] },
+              options:{ responsive:true, maintainAspectRatio:false, cutout:"58%", plugins:{ legend:{ position:"bottom", labels:{ boxWidth:10, usePointStyle:true, font:{ size:11 } } }, tooltip:{ callbacks:{ label:(c)=>{ const t=c.dataset.data.reduce((a,b)=>a+b,0); return `${c.label}: ${c.parsed}회 (${t?Math.round(c.parsed/t*100):0}%)`; } } } } }
+            });
+          }
+        }
+      }
+
+      function renderUnitTabs() {
+        document.getElementById("unitTabs").innerHTML = UNITS.map((u) =>
+          `<button type="button" role="tab" aria-selected="${activeUnit===u}" class="unit-tab ${activeUnit===u?"active":""}" data-unit="${escapeHtml(u)}">${escapeHtml(u)}</button>`
+        ).join("");
+      }
+
+      const renderTestStatusBadgeHtml = (ev) => ev.status === "pass" ? `<span class="status-pill test-pass">통과</span>` : (ev.status === "retest-pass" ? `<span class="status-pill test-pass">통과 (2차)</span>` : (ev.status === "fail" ? `<span class="status-pill test-fail">재시험 필요</span>` : ""));
+
+      function renderScoreSummaryHtml(ev) {
+        if (!ev.first) return `<span style="font-size:12px;color:var(--text-faint)">틀린 개수를 입력하면 점수가 자동 계산됩니다</span>`;
+        const f = ev.first;
+        let html = `<span class="score-chip ${f.fail?"fail":"pass"}">1차 ${f.correct}/${f.total} (${f.correct}점 · ${f.pct}%)</span>`;
+        if (ev.second) {
+          const s = ev.second;
+          html += `<span class="score-arrow">→</span><span class="score-chip ${s.fail?"fail":"pass"}">2차 ${s.correct}/${s.total} (${s.correct}점 · ${s.pct}%)</span>`;
+        }
+        return html;
+      }
+
+      function renderScheduleList(scheduled) {
+        const container = document.getElementById("scheduleList");
+        const nextUp = scheduled.find((x) => x.type === "session" && !x.completed);
+        const nextId = nextUp ? nextUp.id : null;
+        const todayIso = formatDateISO(new Date());
+
+        const filtered = scheduled.filter((item, idx) => {
+          if (item.type === "holiday") {
+            if (onlyRetest) return false;
+            if (onlyPending && item.date < todayIso) return false;
+            if (activeUnit !== "전체") {
+              const ns = scheduled.slice(idx + 1).find((s) => s.type === "session");
+              if (!ns || ns.unit !== activeUnit) return false;
+            }
+            return true;
+          }
+          if (activeUnit !== "전체" && item.unit !== activeUnit) return false;
+          if (onlyPending && item.completed) return false;
+          if (onlyRetest && item.evalResult.status !== "fail") return false;
+          return true;
+        });
+
+        if (!filtered.length) { container.innerHTML = `<div class="empty-state">선택한 조건에 해당하는 회차가 없습니다.</div>`; return; }
+
+        container.innerHTML = filtered.map((item) => {
+          const d = formatKoreanDate(item.date);
+          if (item.type === "holiday") {
+            return `
+              <article class="holiday-card" data-id="${item.id}">
+                <div class="date-col"><div class="date-main">${d.short}</div><span class="date-day-badge ${d.isToday?"is-today":""}">${d.dow}요일${d.isToday?" · 오늘":""}</span></div>
+                <div class="holiday-body">
+                  <div class="holiday-info"><span class="holiday-badge">휴강</span><input type="text" class="holiday-reason-input" value="${escapeHtml(item.reason||"가족여행 / 휴강")}" data-action="edit-holiday-reason" data-id="${item.id}" /><span class="holiday-hint">이후 회차가 한 칸씩 자동 이동됨</span></div>
+                  <button type="button" class="btn-action danger" data-action="remove-holiday" data-id="${item.id}">휴강 취소</button>
+                </div>
+              </article>`;
+          }
+          const isNext = item.id === nextId, ev = item.evalResult;
+          const hwW = hasNumValue(item.wrongCount) ? item.wrongCount : "";
+          const tW = hasNumValue(item.testWrong) ? item.testWrong : "";
+          const rW = hasNumValue(item.retestWrong) ? item.retestWrong : "";
+          const numCls = item.isRetest ? "retest" : (item.isExtra ? "extra" : "");
+          return `
+            <article class="session-card ${item.completed?"is-completed":""} ${item.isRetest?"is-retest-card":(item.isExtra?"is-extra":"")} ${isNext?"is-next":""}" data-id="${item.id}">
+              <div class="date-col">
+                <div class="date-main">${d.short}</div>
+                <span class="date-day-badge ${d.isToday?"is-today":""}">${d.dow}요일${d.isToday?" · 오늘":""}</span>
+                <span class="session-num ${numCls}">${escapeHtml(item.sessionLabel)}</span>
+              </div>
+              <div class="content-col">
+                <div class="card-top-row">
+                  <div class="card-titles">
+                    <div class="unit-tag-row">
+                      <span class="unit-chip">${escapeHtml(item.unit)}</span>
+                      <span class="duration-chip">${item.duration}분</span>
+                      ${item.completed ? `<span class="status-pill done">수업 완료</span>` : (isNext ? `<span class="status-pill upcoming">다음 예정</span>` : "")}
+                      <span data-slot="test-badge" data-id="${item.id}">${renderTestStatusBadgeHtml(ev)}</span>
+                    </div>
+                    <input type="text" class="inline-edit-input inline-title-input" value="${escapeHtml(item.title)}" data-action="input-title" data-id="${item.id}" placeholder="진도(학습 내용)를 입력하세요" />
+                  </div>
+                  <div class="card-top-actions">
+                    <button type="button" class="complete-btn ${item.completed?"done":""}" data-action="toggle-complete" data-id="${item.id}">${item.completed?"✓ 완료":"수업 완료"}</button>
+                    <button type="button" class="btn-edit-pill" data-action="open-edit" data-id="${item.id}">진도·숙제</button>
+                  </div>
+                </div>
+                <div class="hw-strip">
+                  <div class="hw-strip-left">
+                    <span class="hw-day-tag">${d.hwDow} 숙제</span>
+                    <div class="hw-stack">
+                      <textarea rows="2" class="inline-edit-input inline-hw-input ${item.homeworkDone?"done":""}" data-action="input-homework" data-id="${item.id}" placeholder="숙제 분량을 입력하세요">${escapeHtml(item.homework)}</textarea>
+                      ${item.focusTypes ? `<span class="focus-chip">${escapeHtml(item.focusTypes)}</span>` : ""}
+                    </div>
+                  </div>
+                  <div class="hw-strip-right">
+                    <button type="button" class="mini-hw-btn ${item.homeworkDone?"done":""}" data-action="toggle-hw" data-id="${item.id}">${item.homeworkDone?"숙제 완료":"숙제 미완료"}</button>
+                    <label class="mini-num-field">숙제 틀림<input type="number" min="0" max="999" inputmode="numeric" placeholder="-" value="${escapeHtml(hwW)}" data-action="input-wrong" data-id="${item.id}" /></label>
+                  </div>
+                </div>
+                <div class="test-panel ${ev.status==="fail"?"is-fail":""}" data-slot="test-panel" data-id="${item.id}">
+                  <div class="test-panel-row">
+                    <div class="test-panel-left">
+                      <span class="test-label-badge">${item.isRetest?"재시험 기록":"데일리 테스트"}</span>
+                      <div class="diff-group">${DIFFICULTIES.map((df)=>`<button type="button" class="diff-btn ${item.testDifficulty===df?"active":""}" data-action="set-difficulty" data-id="${item.id}" data-diff="${df}">${df}</button>`).join("")}</div>
+                      <label class="mini-num-field">총 문항<input type="number" min="1" max="200" inputmode="numeric" value="${escapeHtml(item.testTotal)}" data-action="input-test-total" data-id="${item.id}" /></label>
+                      <label class="mini-num-field">${item.isRetest?"틀린 개수":"1차 틀림"}<input type="number" min="0" max="200" inputmode="numeric" placeholder="-" value="${escapeHtml(tW)}" data-action="input-test-wrong" data-id="${item.id}" /></label>
+                      ${!item.isRetest ? `<label class="mini-num-field">2차 재시험 틀림<input type="number" min="0" max="200" inputmode="numeric" placeholder="-" value="${escapeHtml(rW)}" data-action="input-retest-wrong" data-id="${item.id}" /></label>` : ""}
+                    </div>
+                  </div>
+                  <div class="test-panel-row">
+                    <div class="score-summary-group" data-slot="score-summary" data-id="${item.id}">${renderScoreSummaryHtml(ev)}</div>
+                    <div data-slot="retest-cta" data-id="${item.id}">${ev.status==="fail" ? `<button type="button" class="retest-insert-btn" data-action="insert-retest" data-id="${item.id}">+ 다음 회차로 재시험 자동 삽입</button>` : ""}</div>
+                  </div>
+                </div>
+                <div class="review-row">
+                  <div class="tag-row">
+                    <span class="tag-row-label">오답 원인</span>
+                    ${WRONG_TAGS.map((t)=>{ const sel=Array.isArray(item.wrongTags)&&item.wrongTags.includes(t); return `<button type="button" class="cause-tag-btn ${sel?"selected":""}" data-action="toggle-tag" data-id="${item.id}" data-tag="${t}" aria-pressed="${sel}">${t}</button>`; }).join("")}
+                  </div>
+                  <input type="text" class="inline-memo-input" placeholder="오답 원인이나 수업 한 줄 메모를 입력하세요..." value="${escapeHtml(item.memo||"")}" data-action="input-memo" data-id="${item.id}" />
+                </div>
+                <div class="card-footer-actions">
+                  <div class="action-group">
+                    <button type="button" class="btn-action holiday" data-action="insert-holiday" data-id="${item.id}">가족여행/휴강</button>
+                    <button type="button" class="btn-action extra" data-action="insert-extra" data-id="${item.id}">+보충/복습 추가</button>
+                  </div>
+                  ${item.isExtra ? `<button type="button" class="btn-action danger" data-action="delete-extra" data-id="${item.id}">${item.isRetest?"재시험 삭제":"보충 삭제"}</button>` : ""}
+                </div>
+              </div>
+            </article>`;
+        }).join("");
+      }
+
+      function syncCardTestUI(id) {
+        const scheduled = computeSchedule();
+        const item = scheduled.find((x) => x.id === id);
+        if (item && item.type === "session") {
+          const ev = item.evalResult;
+          const b = document.querySelector(`[data-slot="test-badge"][data-id="${id}"]`); if (b) b.innerHTML = renderTestStatusBadgeHtml(ev);
+          const s = document.querySelector(`[data-slot="score-summary"][data-id="${id}"]`); if (s) s.innerHTML = renderScoreSummaryHtml(ev);
+          const c = document.querySelector(`[data-slot="retest-cta"][data-id="${id}"]`); if (c) c.innerHTML = ev.status === "fail" ? `<button type="button" class="retest-insert-btn" data-action="insert-retest" data-id="${id}">+ 다음 회차로 재시험 자동 삽입</button>` : "";
+          const p = document.querySelector(`[data-slot="test-panel"][data-id="${id}"]`); if (p) p.classList.toggle("is-fail", ev.status === "fail");
+        }
+        renderKpis(scheduled);
+        renderCharts(scheduled);
+      }
+
+      function autoResizeTextareas() {
+        if (typeof document === "undefined" || typeof document.querySelectorAll !== "function") return;
+        document.querySelectorAll("textarea.inline-hw-input, textarea.today-hw-input").forEach((ta) => {
+          if (ta && ta.style && typeof ta.scrollHeight === "number") {
+            ta.style.height = "auto";
+            if (ta.scrollHeight > 0) ta.style.height = `${ta.scrollHeight}px`;
+          }
+        });
+      }
+
+      function renderAll() {
+        const scheduled = computeSchedule();
+        renderKpis(scheduled); renderTodayCard(scheduled); renderSettingsCard(); renderCharts(scheduled); renderUnitTabs(); renderScheduleList(scheduled);
+        autoResizeTextareas();
+      }
+
+      const findIndexById = (id) => state.items.findIndex((x) => x.id === id);
+
+      function toggleSessionComplete(id) {
+        const idx = findIndexById(id); if (idx === -1) return;
+        state.items[idx].completed = !state.items[idx].completed;
+        focusedTodayId = state.items[idx].completed ? id : (focusedTodayId === id ? null : focusedTodayId);
+        saveState(); renderAll();
+      }
+      function toggleHomeworkDone(id, keepFocus = false) {
+        const idx = findIndexById(id); if (idx === -1) return;
+        state.items[idx].homeworkDone = !state.items[idx].homeworkDone;
+        if (keepFocus) focusedTodayId = id;
+        saveState(); renderAll();
+      }
+      function updateHomeworkWrongCount(id, rawValue, rerender = false) {
+        const idx = findIndexById(id); if (idx === -1) return;
+        const cleaned = rawValue === "" ? "" : Math.max(0, Math.min(999, parseInt(rawValue, 10) || 0));
+        state.items[idx].wrongCount = cleaned; saveState();
+        if (rerender) renderAll();
+        else document.querySelectorAll(`input[data-id="${id}"][data-action="input-wrong"],input[data-id="${id}"][data-action="input-today-wrong"]`).forEach((el) => { if (document.activeElement !== el) el.value = cleaned; });
+      }
+      function updateTestField(id, field, rawValue) {
+        const idx = findIndexById(id); if (idx === -1) return;
+        const item = state.items[idx];
+        if (field === "testTotal") {
+          const p = parseInt(rawValue, 10); if (!Number.isNaN(p) && p >= 1) item.testTotal = Math.min(200, p);
+        } else if (field === "testWrong") {
+          item.testWrong = rawValue === "" ? "" : Math.max(0, Math.min(item.testTotal || 20, parseInt(rawValue, 10) || 0));
+          if (item.isRetest && item.parentSessionId) {
+            const pIdx = findIndexById(item.parentSessionId);
+            if (pIdx !== -1) {
+              state.items[pIdx].retestWrong = item.testWrong;
+              const pIn = document.querySelector(`input[data-action="input-retest-wrong"][data-id="${item.parentSessionId}"]`);
+              if (pIn && document.activeElement !== pIn) pIn.value = item.testWrong;
+              saveState(); syncCardTestUI(item.parentSessionId);
+            }
+          }
+        } else if (field === "retestWrong") {
+          item.retestWrong = rawValue === "" ? "" : Math.max(0, Math.min(item.testTotal || 20, parseInt(rawValue, 10) || 0));
+          const child = state.items.find((x) => x.isRetest && x.parentSessionId === id);
+          if (child) {
+            child.testWrong = item.retestWrong;
+            const cIn = document.querySelector(`input[data-action="input-test-wrong"][data-id="${child.id}"]`);
+            if (cIn && document.activeElement !== cIn) cIn.value = item.retestWrong;
+            saveState(); syncCardTestUI(child.id);
+          }
+        }
+        saveState(); syncCardTestUI(id);
+      }
+      function setDifficulty(id, diff) { const idx = findIndexById(id); if (idx === -1 || !DIFFICULTIES.includes(diff)) return; state.items[idx].testDifficulty = diff; saveState(); renderAll(); }
+      function toggleWrongTag(id, tag) {
+        const idx = findIndexById(id); if (idx === -1 || !WRONG_TAGS.includes(tag)) return;
+        const it = state.items[idx]; if (!Array.isArray(it.wrongTags)) it.wrongTags = [];
+        const p = it.wrongTags.indexOf(tag); if (p === -1) it.wrongTags.push(tag); else it.wrongTags.splice(p, 1);
+        saveState(); renderAll();
+      }
+      function insertHolidayAt(sessionId) {
+        const target = computeSchedule().find((x) => x.id === sessionId), idx = findIndexById(sessionId);
+        if (idx === -1 || !target) return;
+        const d = formatKoreanDate(target.date);
+        state.items.splice(idx, 0, { id:makeId("holiday"), type:"holiday", reason:"가족여행 / 휴강" });
+        saveState(); renderAll(); showToast(`${d.short}(${d.dow}) 휴강 처리 · 이후 일정이 한 칸씩 밀렸습니다.`);
+      }
+      function removeHoliday(id) { const idx = findIndexById(id); if (idx === -1) return; state.items.splice(idx, 1); saveState(); renderAll(); showToast("휴강이 취소되어 이후 일정이 앞당겨졌습니다."); }
+      function insertExtraAfter(sessionId) {
+        const idx = findIndexById(sessionId); if (idx === -1) return;
+        const b = state.items[idx];
+        state.items.splice(idx + 1, 0, { id:makeId("extra"), type:"session", isExtra:true, isRetest:false, parentSessionId:null, unit:b.unit, title:`${b.title} — 보충/복습`, duration:60, homework:"보충 프린트 및 오답 복습 6문제", completed:false, homeworkDone:false, wrongCount:"", testTotal:20, testWrong:"", testDifficulty:b.testDifficulty||"중", retestWrong:"", wrongTags:[], memo:"" });
+        saveState(); renderAll(); showToast("보충/복습 회차가 추가되어 이후 일정이 한 칸씩 밀렸습니다.");
+      }
+      function insertRetestAfter(sessionId) {
+        const idx = findIndexById(sessionId); if (idx === -1) return;
+        const b = state.items[idx];
+        state.items.splice(idx + 1, 0, { id:makeId("retest"), type:"session", isExtra:true, isRetest:true, parentSessionId:b.isRetest?b.parentSessionId:b.id, unit:b.unit, title:`${b.title.replace(/ — 재시험$/,"")} — 재시험`, duration:55, homework:"재시험 오답 정리 및 유사 유형 6문제", completed:false, homeworkDone:false, wrongCount:"", testTotal:b.testTotal||20, testWrong:"", testDifficulty:b.testDifficulty||"중", retestWrong:"", wrongTags:[], memo:"" });
+        saveState(); renderAll(); showToast("다음 화·목·토 일정에 재시험 회차가 삽입되었고 뒤 진도가 자동 이동했습니다.");
+      }
+      function deleteExtra(id) {
+        const idx = findIndexById(id); if (idx === -1) return;
+        const lbl = state.items[idx].isRetest ? "재시험" : "보충/복습";
+        if (!confirm(`이 ${lbl} 회차를 삭제할까요? 삭제하면 뒤의 일정이 한 칸씩 당겨집니다.`)) return;
+        if (focusedTodayId === id) focusedTodayId = null;
+        state.items.splice(idx, 1); saveState(); renderAll(); showToast(`${lbl} 회차가 삭제되었습니다.`);
+      }
+      function updateTitleInline(id, v) {
+        const idx = findIndexById(id); if (idx === -1) return;
+        state.items[idx].title = v; saveState();
+        document.querySelectorAll(`input[data-id="${id}"][data-action="input-title"],input[data-id="${id}"][data-action="input-today-title"]`).forEach((el) => { if (document.activeElement !== el) el.value = v; });
+      }
+      function updateHomeworkInline(id, v) {
+        const idx = findIndexById(id); if (idx === -1) return;
+        state.items[idx].homework = v; saveState();
+        document.querySelectorAll(`[data-id="${id}"][data-action="input-homework"],[data-id="${id}"][data-action="input-today-homework"]`).forEach((el) => { if (document.activeElement !== el) el.value = v; });
+        autoResizeTextareas();
+      }
+      function moveSession(id, delta) {
+        const idx = findIndexById(id), next = idx + delta;
+        if (idx === -1 || next < 0 || next >= state.items.length) return;
+        const [moved] = state.items.splice(idx, 1); state.items.splice(next, 0, moved);
+        saveState(); renderAll(); showToast(delta < 0 ? "회차 순서를 앞으로 이동했습니다." : "회차 순서를 뒤로 이동했습니다.");
+      }
+      function deleteAnySession(id) {
+        const idx = findIndexById(id); if (idx === -1) return;
+        if (state.items.filter((x) => x.type === "session").length <= 1) { showToast("최소 1개 이상의 학습 회차가 필요합니다."); return; }
+        if (!confirm("이 회차를 삭제할까요? 삭제하면 뒤의 일정 날짜가 한 칸씩 앞당겨집니다.")) return;
+        if (focusedTodayId === id) focusedTodayId = null;
+        state.items.splice(idx, 1); saveState(); closeEditModal(); renderAll(); showToast("회차가 삭제되었습니다.");
+      }
+
+      const editModal = document.getElementById("editModal"), bulkHwModal = document.getElementById("bulkHwModal");
+      function populateInsertPositionSelect() {
+        const opts = [`<option value="END">맨 마지막에 추가</option>`];
+        computeSchedule().forEach((it, i) => { if (it.type === "session") opts.push(`<option value="${i+1}">${escapeHtml(it.sessionLabel)} (${escapeHtml(it.title.slice(0,18))}) 바로 뒤</option>`); });
+        document.getElementById("insertPositionSelect").innerHTML = opts.join("");
+      }
+      function openEditModal(id) {
+        const idx = findIndexById(id); if (idx === -1) return;
+        const it = state.items[idx];
+        document.getElementById("editMode").value = "edit";
+        document.getElementById("editModalTitle").textContent = "진도 · 숙제 상세 설정";
+        document.getElementById("editSubmitBtn").textContent = "저장하기";
+        document.getElementById("insertPositionWrap").style.display = "none";
+        document.getElementById("editModalExtraControls").style.display = "flex";
+        document.getElementById("editId").value = it.id;
+        document.getElementById("editUnit").value = it.unit;
+        document.getElementById("editDuration").value = it.duration;
+        document.getElementById("editTitle").value = it.title;
+        document.getElementById("editHomework").value = it.homework;
+        document.getElementById("editMemo").value = it.memo || "";
+        editModal.classList.add("open"); document.getElementById("editTitle").focus();
+      }
+      function openAddSessionModal() {
+        document.getElementById("editMode").value = "add";
+        document.getElementById("editModalTitle").textContent = "새 회차(진도·숙제) 추가";
+        document.getElementById("editSubmitBtn").textContent = "회차 추가";
+        document.getElementById("insertPositionWrap").style.display = "flex";
+        document.getElementById("editModalExtraControls").style.display = "none";
+        populateInsertPositionSelect();
+        document.getElementById("editId").value = "";
+        document.getElementById("editUnit").value = activeUnit !== "전체" ? activeUnit : "I. 소인수분해";
+        document.getElementById("editDuration").value = 60;
+        document.getElementById("editTitle").value = "";
+        document.getElementById("editHomework").value = "라이트쎈 기본 유형 6~8문제";
+        document.getElementById("editMemo").value = "";
+        editModal.classList.add("open"); document.getElementById("editTitle").focus();
+      }
+      const closeEditModal = () => editModal.classList.remove("open");
+      function openBulkHwModal() {
+        document.getElementById("bulkTargetSelect").value = activeUnit !== "전체" ? activeUnit : "ALL_PENDING";
+        document.getElementById("bulkHwInput").value = "";
+        bulkHwModal.classList.add("open"); document.getElementById("bulkHwInput").focus();
+      }
+      const closeBulkHwModal = () => bulkHwModal.classList.remove("open");
+
+      document.getElementById("btnAddSession").addEventListener("click", openAddSessionModal);
+      document.getElementById("btnBulkHomework").addEventListener("click", openBulkHwModal);
+      document.getElementById("closeModalBtn").addEventListener("click", closeEditModal);
+      document.getElementById("cancelModalBtn").addEventListener("click", closeEditModal);
+      document.getElementById("closeBulkModalBtn").addEventListener("click", closeBulkHwModal);
+      document.getElementById("cancelBulkModalBtn").addEventListener("click", closeBulkHwModal);
+      editModal.addEventListener("click", (e) => { if (e.target === editModal) closeEditModal(); });
+      bulkHwModal.addEventListener("click", (e) => { if (e.target === bulkHwModal) closeBulkHwModal(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeEditModal(); closeBulkHwModal(); } });
+      document.getElementById("editHwPresets").addEventListener("click", (e) => { const c = e.target.closest("[data-preset]"); if (c) document.getElementById("editHomework").value = c.dataset.preset; });
+      document.getElementById("bulkHwPresets").addEventListener("click", (e) => { const c = e.target.closest("[data-preset]"); if (c) document.getElementById("bulkHwInput").value = c.dataset.preset; });
+      document.getElementById("btnMoveUp").addEventListener("click", () => { const id = document.getElementById("editId").value; if (id) moveSession(id, -1); });
+      document.getElementById("btnMoveDown").addEventListener("click", () => { const id = document.getElementById("editId").value; if (id) moveSession(id, 1); });
+      document.getElementById("btnDeleteSession").addEventListener("click", () => { const id = document.getElementById("editId").value; if (id) deleteAnySession(id); });
+
+      document.getElementById("editForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const mode = document.getElementById("editMode").value, unit = document.getElementById("editUnit").value;
+        const duration = Math.max(15, Math.min(180, parseInt(document.getElementById("editDuration").value, 10) || 60));
+        const title = document.getElementById("editTitle").value.trim(), homework = document.getElementById("editHomework").value.trim(), memo = document.getElementById("editMemo").value.trim();
+        if (!title || !homework) return;
+        if (mode === "add") {
+          const item = { id:makeId("session"), type:"session", isExtra:false, isRetest:false, parentSessionId:null, unit, title, duration, homework, completed:false, homeworkDone:false, wrongCount:"", testTotal:20, testWrong:"", testDifficulty:"중", retestWrong:"", wrongTags:[], memo };
+          const pos = document.getElementById("insertPositionSelect").value;
+          if (pos === "END") state.items.push(item);
+          else state.items.splice(Math.max(0, Math.min(state.items.length, parseInt(pos, 10))), 0, item);
+          saveState(); closeEditModal(); renderAll(); showToast("새 회차(진도·숙제)가 일정표에 추가되었습니다."); return;
+        }
+        const idx = findIndexById(document.getElementById("editId").value); if (idx === -1) return;
+        Object.assign(state.items[idx], { unit, duration, title, homework, memo });
+        saveState(); closeEditModal(); renderAll(); showToast("진도와 숙제가 저장되었습니다.");
+      });
+
+      document.getElementById("bulkHwForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const target = document.getElementById("bulkTargetSelect").value, hw = document.getElementById("bulkHwInput").value.trim();
+        if (!hw) return;
+        let changed = 0;
+        state.items.forEach((it) => { if (it.type === "session" && !it.completed && (target === "ALL_PENDING" || it.unit === target)) { it.homework = hw; changed += 1; } });
+        saveState(); closeBulkHwModal(); renderAll(); showToast(changed ? `${changed}개 미완료 회차의 숙제를 일괄 변경했습니다.` : "변경할 미완료 회차가 없습니다.");
+      });
+
+      document.getElementById("todayCard").addEventListener("click", (e) => {
+        const sw = e.target.closest("[data-focus-id]");
+        if (sw) { focusedTodayId = sw.dataset.focusId; renderAll(); return; }
+        const btn = e.target.closest("[data-action]"); if (!btn) return;
+        const { action, id } = btn.dataset;
+        if (action === "toggle-today-hw") toggleHomeworkDone(id, true);
+        else if (action === "step-wrong") {
+          const idx = findIndexById(id); if (idx === -1) return;
+          const cur = hasNumValue(state.items[idx].wrongCount) ? Number(state.items[idx].wrongCount) : 0;
+          focusedTodayId = id; updateHomeworkWrongCount(id, String(Math.max(0, cur + parseInt(btn.dataset.delta, 10))), true);
+        }
+      });
+      document.getElementById("todayCard").addEventListener("input", (e) => {
+        const t = e.target.closest("[data-action]"); if (!t) return;
+        const { action, id } = t.dataset; focusedTodayId = id;
+        if (action === "input-today-wrong") updateHomeworkWrongCount(id, t.value, false);
+        else if (action === "input-today-title") updateTitleInline(id, t.value);
+        else if (action === "input-today-homework") updateHomeworkInline(id, t.value);
+      });
+
+      document.getElementById("settingsCard").addEventListener("change", (e) => {
+        if (e.target.id === "startDateInput" && e.target.value) {
+          state.startDate = e.target.value; saveState(); renderAll();
+          const info = formatKoreanDate(formatDateISO(getNextStudyDateOnOrAfter(parseLocalDate(state.startDate))));
+          showToast(`시작일 변경 · 첫 수업이 ${info.short}(${info.dow})로 자동 배정되었습니다.`);
+        } else if (e.target.id === "cutlineModeSelect") {
+          state.retestRule.mode = e.target.value === "score" ? "score" : "wrong"; saveState(); renderAll(); showToast("재시험 커트라인 기준이 변경되었습니다.");
+        } else if (e.target.id === "cutlineValueInput") {
+          const val = parseInt(e.target.value, 10);
+          if (!Number.isNaN(val)) {
+            if (state.retestRule.mode === "wrong") state.retestRule.maxWrong = Math.max(1, Math.min(100, val));
+            else state.retestRule.minScore = Math.max(10, Math.min(100, val));
+            saveState(); renderAll(); showToast("재시험 커트라인 수치가 반영되었습니다.");
+          }
+        }
+      });
+
+      document.getElementById("unitTabs").addEventListener("click", (e) => { const t = e.target.closest("[data-unit]"); if (t) { activeUnit = t.dataset.unit; renderUnitTabs(); renderScheduleList(computeSchedule()); autoResizeTextareas(); } });
+      document.getElementById("onlyPendingCheckbox").addEventListener("change", (e) => { onlyPending = e.target.checked; renderScheduleList(computeSchedule()); autoResizeTextareas(); });
+      document.getElementById("onlyRetestCheckbox").addEventListener("change", (e) => { onlyRetest = e.target.checked; renderScheduleList(computeSchedule()); autoResizeTextareas(); });
+
+      document.getElementById("scheduleList").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-action]"); if (!b) return;
+        const { action, id } = b.dataset;
+        if (action === "toggle-complete") toggleSessionComplete(id);
+        else if (action === "toggle-hw") toggleHomeworkDone(id, false);
+        else if (action === "set-difficulty") setDifficulty(id, b.dataset.diff);
+        else if (action === "toggle-tag") toggleWrongTag(id, b.dataset.tag);
+        else if (action === "insert-retest") insertRetestAfter(id);
+        else if (action === "insert-holiday") insertHolidayAt(id);
+        else if (action === "remove-holiday") removeHoliday(id);
+        else if (action === "insert-extra") insertExtraAfter(id);
+        else if (action === "delete-extra") deleteExtra(id);
+        else if (action === "open-edit") openEditModal(id);
+      });
+      document.getElementById("scheduleList").addEventListener("input", (e) => {
+        const t = e.target.closest("[data-action]"); if (!t) return;
+        const { action, id } = t.dataset;
+        if (action === "input-title") updateTitleInline(id, t.value);
+        else if (action === "input-homework") updateHomeworkInline(id, t.value);
+        else if (action === "input-wrong") updateHomeworkWrongCount(id, t.value, false);
+        else if (action === "input-test-total") updateTestField(id, "testTotal", t.value);
+        else if (action === "input-test-wrong") updateTestField(id, "testWrong", t.value);
+        else if (action === "input-retest-wrong") updateTestField(id, "retestWrong", t.value);
+        else if (action === "input-memo") { const idx = findIndexById(id); if (idx !== -1) { state.items[idx].memo = t.value; saveState(); } }
+        else if (action === "edit-holiday-reason") { const idx = findIndexById(id); if (idx !== -1) { state.items[idx].reason = t.value; saveState(); } }
+      });
+
+      document.getElementById("btnExport").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+        const url = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = url; a.download = `중1-1_수학_학습기록_${formatDateISO(new Date())}.json`; a.click(); URL.revokeObjectURL(url);
+        showToast("학습 기록 JSON 백업 파일을 저장했습니다.");
+      });
+      const importFileInput = document.getElementById("importFileInput");
+      document.getElementById("btnImport").addEventListener("click", () => importFileInput.click());
+      importFileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const p = JSON.parse(reader.result);
+            if (!p || !Array.isArray(p.items) || !p.startDate) throw new Error("invalid");
+            state = normalizeState(p); focusedTodayId = null; saveState(); renderAll(); showToast("백업 파일을 성공적으로 복원했습니다.");
+          } catch { showToast("올바른 백업 파일(JSON)이 아닙니다."); }
+          finally { importFileInput.value = ""; }
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById("btnReset").addEventListener("click", () => {
+        if (!confirm("모든 기록(완료 체크, 테스트 점수, 오답 태그, 휴강/보충/재시험)을 초기 커리큘럼 상태로 되돌릴까요?")) return;
+        state = createDefaultState(); focusedTodayId = null; activeUnit = "전체"; onlyPending = false; onlyRetest = false;
+        document.getElementById("onlyPendingCheckbox").checked = false; document.getElementById("onlyRetestCheckbox").checked = false;
+        saveState(); renderAll(); showToast("초기 커리큘럼 상태로 초기화되었습니다.");
+      });
+
+      saveState(false, false);
+      renderAll();
+      initServerConnection();
+    })();
+  </script>
+</body>
+</html>

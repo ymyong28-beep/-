@@ -1,0 +1,12 @@
+{
+  "name": "math-study-planner-m1-1",
+  "version": "1.0.0",
+  "description": "예비 중1-1 수학 학습 플래너 (화·목·토 스마트 일정표 + 서버 동기화)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
