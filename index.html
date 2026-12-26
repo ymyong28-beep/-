@@ -123,12 +123,22 @@
     .filter-check-label input { width:16px; height:16px; accent-color:var(--indigo-600); cursor:pointer; }
 
     .schedule-list { display:flex; flex-direction:column; gap:13px; }
-    .session-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:16px 18px; box-shadow:var(--shadow-xs); display:grid; grid-template-columns:124px minmax(0,1fr); gap:16px; transition:border-color .15s,box-shadow .15s; }
+    .session-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:16px 18px; box-shadow:var(--shadow-xs); display:grid; grid-template-columns:124px minmax(0,1fr); gap:16px; transition:background .2s ease,border-color .2s ease,box-shadow .2s ease; }
     .session-card:hover { border-color:var(--border-strong); box-shadow:var(--shadow-sm); }
-    .session-card.is-completed { background:#fcfdfd; }
     .session-card.is-extra { border-left:4px solid var(--indigo-500); }
     .session-card.is-retest-card { border-left:4px solid var(--rose-600); background:#fffcfd; }
     .session-card.is-next { border-color:var(--indigo-200); box-shadow:0 0 0 1px rgba(79,70,229,.08),var(--shadow-xs); }
+    .session-card.is-completed { background:linear-gradient(135deg,#ecfdf5 0%,#f7fef9 65%,#ffffff 100%); border-color:#86efac; border-left:5px solid var(--emerald-600); box-shadow:0 2px 8px rgba(5,150,105,.07); }
+    .session-card.is-completed:hover { border-color:#4ade80; box-shadow:0 4px 12px rgba(5,150,105,.11); }
+    .session-card.is-completed .date-col { border-right-color:#bbf7d0; }
+    .session-card.is-completed .date-main { color:#065f46; }
+    .session-card.is-completed .date-day-badge:not(.is-today) { background:#dcfce7; color:var(--emerald-700); }
+    .session-card.is-completed .session-num { color:var(--emerald-700); }
+    .session-card.is-completed .unit-chip { background:#dcfce7; color:#065f46; }
+    .session-card.is-completed .hw-strip { background:rgba(255,255,255,.78); border-color:#bbf7d0; }
+    .session-card.is-completed .test-panel:not(.is-fail) { background:rgba(255,255,255,.8); border-color:#bbf7d0; }
+    .session-card.is-completed .inline-memo-input { background:rgba(255,255,255,.75); border-color:#bbf7d0; }
+    .session-card.is-completed .prev-hw-bar:not(.done) { background:rgba(255,255,255,.72); border-color:#bbf7d0; }
     .date-col { display:flex; flex-direction:column; gap:6px; border-right:1px solid var(--border); padding-right:14px; }
     .date-main { font-size:14.5px; font-weight:700; letter-spacing:-.01em; }
     .date-day-badge { display:inline-flex; align-items:center; width:fit-content; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:600; background:var(--surface-subtle); color:var(--text-secondary); }
@@ -143,7 +153,7 @@
     .unit-chip { font-size:11.5px; font-weight:600; color:var(--text-secondary); background:var(--surface-subtle); padding:2px 8px; border-radius:6px; }
     .duration-chip { font-size:11.5px; font-weight:600; color:var(--text-muted); display:inline-flex; align-items:center; gap:3px; }
     .status-pill { font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; display:inline-flex; align-items:center; gap:4px; }
-    .status-pill.done { background:var(--emerald-50); color:var(--emerald-700); border:1px solid var(--emerald-100); }
+    .status-pill.done { background:var(--emerald-600); color:#fff; border:1px solid var(--emerald-600); }
     .status-pill.upcoming { background:var(--indigo-50); color:var(--indigo-700); border:1px solid var(--indigo-100); }
     .status-pill.test-pass { background:var(--emerald-50); color:var(--emerald-700); border:1px solid var(--emerald-200); }
     .status-pill.test-fail { background:var(--rose-50); color:var(--rose-700); border:1px solid var(--rose-200); }
@@ -152,7 +162,7 @@
     .inline-edit-input:hover { background:var(--surface-subtle); border-color:var(--border); }
     .inline-edit-input:focus { background:#fff; border-color:var(--indigo-500); box-shadow:0 0 0 3px rgba(99,102,241,.14); }
     .inline-title-input { font-size:15.5px; font-weight:700; color:var(--text-primary); line-height:1.4; }
-    .session-card.is-completed .inline-title-input { color:var(--text-secondary); }
+    .session-card.is-completed .inline-title-input { color:#064e3b; }
     .today-title-input { margin-top:4px; font-size:18px; font-weight:700; letter-spacing:-.02em; }
     .inline-hw-input { font-size:13.5px; font-weight:500; flex:1; min-width:140px; resize:none; overflow:hidden; line-height:1.45; min-height:30px; }
     .inline-hw-input.done { text-decoration:line-through; color:var(--text-faint); }
@@ -174,7 +184,8 @@
     .card-top-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
     .complete-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:var(--radius-sm); font-size:13px; font-weight:600; border:1px solid var(--border-strong); background:var(--surface); color:var(--text-secondary); white-space:nowrap; transition:all .15s; }
     .complete-btn:hover { border-color:var(--indigo-500); color:var(--indigo-700); background:var(--indigo-50); }
-    .complete-btn.done { background:var(--emerald-50); border-color:var(--emerald-600); color:var(--emerald-700); }
+    .complete-btn.done { background:var(--emerald-600); border-color:var(--emerald-600); color:#fff; box-shadow:0 1px 3px rgba(5,150,105,.25); }
+    .complete-btn.done:hover { background:var(--emerald-700); border-color:var(--emerald-700); color:#fff; }
     .btn-edit-pill { display:inline-flex; align-items:center; gap:5px; padding:7px 10px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface); color:var(--text-secondary); font-size:12.5px; font-weight:600; white-space:nowrap; transition:all .15s; }
     .btn-edit-pill:hover { background:var(--surface-subtle); color:var(--text-primary); border-color:var(--border-strong); }
     .icon-btn { width:34px; height:34px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface); color:var(--text-muted); display:grid; place-items:center; }
@@ -278,6 +289,7 @@
       .session-card,.holiday-card { grid-template-columns:1fr; gap:12px; padding:15px 14px; }
       .date-col { flex-direction:row; align-items:center; justify-content:space-between; border-right:none; border-bottom:1px solid var(--border); padding-right:0; padding-bottom:10px; flex-wrap:wrap; }
       .holiday-card .date-col { border-bottom-color:var(--amber-200); }
+      .session-card.is-completed .date-col { border-bottom-color:#bbf7d0; }
       .today-controls { flex-direction:column; align-items:stretch; }
       .wrong-count-wrap { justify-content:space-between; }
       .card-top-row { flex-direction:column; }
